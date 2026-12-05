@@ -41,3 +41,15 @@ nothing else; a run without a model key is written to a separate file the page i
 `run.ts` runs them in order. The approved list is `lib/library/tips.ts` (demo content, not
 reviewed by a clinician). The model client is `lib/model/openrouter.ts`. Storage is
 `lib/store/` (Supabase, or a local file). Pages are in `app/`, tests in `tests/`.
+
+## The brand and the screens
+
+Quietmoor and Evening Blend are made up. The four photographs in `public/brand/` were made
+with an image model: one packshot first, then three scenes that use it as the reference, so
+the tin is the same in every picture. Icons are lucide (`lucide-react`, pinned).
+
+- `/` the landing page: the photograph, a real example night, the product, the work-sample note.
+- `/quiz` one question per screen, with Back, Enter to continue and a progress row.
+- `/guide/[id]` the customer's page: tonight's steps to tick, one night at a time
+  (`components/GuideNights.tsx`). Printing shows all seven nights.
+- `/how` the eight steps; `/proof` the measured numbers from `proof/results.json`.

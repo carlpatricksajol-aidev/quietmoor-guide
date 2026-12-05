@@ -6,7 +6,7 @@ import { STEPS } from "@/lib/quiz/questions";
 
 export const metadata: Metadata = { title: "How it is built" };
 
-const PIPELINE: { title: string; file: string; text: string }[] = [
+const PIPELINE: { title: string; file: string; text: string; model?: true }[] = [
   {
     title: "Quiz",
     file: "lib/pipeline/1-quiz.ts",
@@ -29,11 +29,13 @@ const PIPELINE: { title: string; file: string; text: string }[] = [
   },
   {
     title: "Write",
+    model: true,
     file: "lib/pipeline/5-write.ts",
     text: "The model writes seven nights as structured output. Every line has what to do, when, how, and because: the answer it came from, quoted where the answer was free text. The clock time is never the model's to choose; it is set from step 4.",
   },
   {
     title: "Check",
+    model: true,
     file: "lib/pipeline/6-check.ts",
     text: "Code rules first: the step was selected for this customer, the reason contains that answer's words or times, no claim or amount, every time and number in the line comes from the approved step or the customer's own answers, and the time is inside their day. Then the swap test by a second, cheaper model: would this line be equally true for a different customer, and does it add anything the approved step does not say? A line that fails is rewritten once. If it fails again it is replaced by the approved wording of the same step, so a failed line costs some personal detail but never a step of the plan.",
   },
@@ -51,7 +53,7 @@ const PIPELINE: { title: string; file: string; text: string }[] = [
 
 export default function HowPage() {
   return (
-    <div className="wrap how">
+    <div className="wrap how enter">
       <header className="page-head">
         <h1>How a quiz becomes a guide that is not generic</h1>
         <p className="lede">
@@ -65,7 +67,10 @@ export default function HowPage() {
           <li key={s.file} className="rail__row">
             <span className="rail__time">Step {i + 1}</span>
             <div className="rail__body">
-              <p className="rail__what">{s.title}</p>
+              <p className="rail__what">
+                {s.title}
+                <span className="tag">{s.model ? "Code and a model" : "Code"}</span>
+              </p>
               <p className="rail__how">{s.text}</p>
               <p className="rail__file">{s.file}</p>
             </div>

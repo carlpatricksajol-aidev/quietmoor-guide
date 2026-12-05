@@ -10,6 +10,7 @@ import { PRODUCT_LEFT_OUT, SAFETY_LINE, safetyGate } from "@/lib/pipeline/3-safe
 import { selectCandidates } from "@/lib/pipeline/4-select";
 import { standInDraft } from "@/lib/pipeline/5-write";
 import { bannedClaim, becauseIsTied, checkDraft, codeCheck } from "@/lib/pipeline/6-check";
+import { currentNight, renderGuide } from "@/lib/pipeline/7-render";
 import { doneItems, tomorrowsTip } from "@/lib/pipeline/8-learn";
 import { makeGuide } from "@/lib/pipeline/run";
 import { emptyUsage } from "@/lib/model/openrouter";
@@ -320,4 +321,27 @@ test("daily cap: closed once the store holds the day's allowance, and it asks on
   assert.equal(await underDailyCap(storeWith(60), noon), false);
   assert.equal(await underDailyCap(storeWith(5000), noon), false);
   assert.equal(asked, "2026-12-08T00:00:00.000Z");
+});
+
+// ---- Step 7: what the page is told ----
+
+test("render: the current night is the first with a step not done, and the last when all are done", async () => {
+  const g = await makeGuide(maya, { forceStandIn: true });
+  const none = renderGuide(g, new Set());
+  assert.equal(none.currentNight, 1);
+  const nightOne = new Set(g.items.filter((i) => i.day === 1).map((i) => i.id));
+  assert.equal(renderGuide(g, nightOne).currentNight, 2);
+  const all = new Set(g.items.map((i) => i.id));
+  assert.equal(renderGuide(g, all).currentNight, 7);
+  assert.equal(currentNight([]), 1);
+});
+
+test("render: product lines are marked, and a guide the safety gate changed has no product to show", async () => {
+  const withProduct = renderGuide(await makeGuide(maya, { forceStandIn: true }), new Set());
+  assert.equal(withProduct.hasProduct, true);
+  const kinds = withProduct.days.flatMap((d) => d.lines.map((l) => l.kind));
+  assert.equal(kinds.filter((k) => k === "product").length, 7);
+  const gated = renderGuide(await makeGuide({ ...maya, medication: true }, { forceStandIn: true }), new Set());
+  assert.equal(gated.hasProduct, false);
+  assert.equal(gated.days.flatMap((d) => d.lines).some((l) => l.kind === "product"), false);
 });

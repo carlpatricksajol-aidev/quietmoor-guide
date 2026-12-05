@@ -10,7 +10,7 @@ const usd = (n: number) => `$${n < 1 ? n.toFixed(3) : n.toFixed(2)}`;
 
 export default function ProofPage() {
   return (
-    <div className="wrap proof">
+    <div className="wrap proof enter">
       <header className="page-head">
         <h1>The 20-customer test</h1>
         <p className="lede">
@@ -118,6 +118,9 @@ function Run({ r }: { r: ProofResults }) {
                   </span>
                   <span className="people__num">
                     closest to {g.nearest.name}: {pct(g.nearest.share)}
+                    <span className="people__bar" aria-hidden="true">
+                      <i style={{ transform: `scaleX(${Math.min(1, g.nearest.share)})` }} />
+                    </span>
                   </span>
                 </summary>
                 <div className="people__body">

@@ -6,6 +6,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="wrap site-header__row">
         <Link href="/" className="wordmark">
+          <span className="lampdot" aria-hidden="true" />
           {BRAND.name}
         </Link>
         <nav className="site-nav" aria-label="Main">

@@ -39,5 +39,7 @@ export function fileStore(): Store {
     getGuide: async (id) => (await read()).guides.find((g) => g.id === id) ?? null,
     logEvent: (e) => change((d) => void d.events.push(e)),
     listEvents: async (guideId) => (await read()).events.filter((e) => e.guideId === guideId),
+    countGuidesSince: async (iso, upTo) =>
+      Math.min(upTo, (await read()).guides.filter((g) => g.createdAt >= iso).length),
   };
 }

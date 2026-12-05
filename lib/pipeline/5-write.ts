@@ -174,8 +174,10 @@ const WRITER_SYSTEM = `You write a personal 7-night plan for one customer of ${B
 The customer answered a quiz. You get their answers and a short list of approved steps that were already chosen for them, each with the clock time it falls on in their day. Your job is to turn those into a week this one person would recognise as theirs.
 
 How to write it:
-- Use only the approved steps you are given. Each item names the step it comes from in tipId. Never add advice, facts, numbers or products that are not in that step. You may rephrase a step so it fits this person, and you should.
-- Plan 7 days, 3 to 5 items a day. Start small on day 1 and build. A step may return on later days; when it does, say what is different about it that day.
+- Use only the approved steps you are given. Each item names the step it comes from in tipId. Never add advice, facts, products or reasons why a step works that are not in that step. You may rephrase a step so it fits this person, and you should.
+- Every clock time and number in a line must come from the approved step, its clock_time or the customer's answers. A line with any other number is thrown away by a check in code.
+- Plan 7 days, 3 or 4 items a day (3 on day 1). A short plan gets done; a long one does not.
+- A step may return on later nights. When it does you may shorten it and say it is back, but add no new instruction to it. Make that night different through which of their answers the "because" points at.
 - If ${BRAND.product} is in the approved steps, include it every evening. If it is not in the list, never mention it.
 - "what" is a short instruction (under 10 words). "how" is one or two plain sentences that say exactly what to do. Mention the given clock time in 12-hour form where it helps.
 - "because" says which of their answers this comes from, and answerKey names that answer. Use their own words in quotation marks when the answer was free text (bad_day, why_bought). For the other answers, use the wording of the answer exactly as it appears in the profile, so they can see where it came from.
@@ -211,7 +213,7 @@ export async function modelDraft(p: Profile, candidates: Candidate[], usage: Usa
     ),
     schemaName: "seven_night_plan",
     schema: DRAFT_SCHEMA,
-    maxTokens: 6000,
+    maxTokens: 8000,
     usage,
   });
   return withTimes(out, candidates);
@@ -271,7 +273,7 @@ You are fixing single lines of a plan you already wrote. A reviewer said each li
         },
       },
     },
-    maxTokens: 2500,
+    maxTokens: 6000,
     usage,
   });
   return new Map((out.lines ?? []).map(({ index, ...rest }) => [index, rest]));

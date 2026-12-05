@@ -1,7 +1,8 @@
 -- Quiz -> personal guide: tables for the Supabase store (lib/store/supabase.ts).
--- Run once in the SQL editor of a new project. The app reads and writes with the service
--- role key from the server only, so row level security is on with no public policies:
--- nothing here is reachable from a browser with the anon key.
+-- Run once in the SQL editor of a new project (safe to run again). The app reads and
+-- writes from the server only, with the project's secret key (the older name is the
+-- service role key). Row level security is on with no public policies and the browser
+-- roles get no grants, so nothing here is reachable with the publishable key.
 
 create table if not exists profiles (
   id uuid primary key,
@@ -54,3 +55,8 @@ alter table profiles enable row level security;
 alter table guides enable row level security;
 alter table guide_items enable row level security;
 alter table events enable row level security;
+
+-- New Supabase projects no longer give the API roles access to new tables by default,
+-- so the server role is granted it here. The browser roles (anon, authenticated) get none.
+grant select, insert, update, delete on profiles, guides, guide_items, events to service_role;
+revoke all on profiles, guides, guide_items, events from anon, authenticated;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CAFFEINE_LABEL,
   DIET_LABEL,
@@ -140,17 +140,7 @@ export function QuizForm() {
     setSending(false);
   }
 
-  if (sending) {
-    return (
-      <div className="quiz__wait" role="status">
-        <h1>Writing your plan</h1>
-        <p>
-          Picking the steps that fit your answers, setting them on your clock and checking every
-          line. This can take up to a minute.
-        </p>
-      </div>
-    );
-  }
+  if (sending) return <Waiting />;
 
   const radios = (k: "goal" | "work" | "caffeine", options: Record<string, string>) => (
     <div className="choices" role="radiogroup" aria-labelledby="q-title">
@@ -340,5 +330,28 @@ export function QuizForm() {
         </button>
       </div>
     </form>
+  );
+}
+
+// Shown while the plan is written. The seconds are real; the usual time is what the
+// 20-customer test run measured.
+function Waiting() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const started = Date.now();
+    const tick = setInterval(() => setSeconds(Math.round((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(tick);
+  }, []);
+  return (
+    <div className="quiz__wait" role="status">
+      <h1>Writing your plan</h1>
+      <p>
+        Picking the steps that fit your answers, setting them on your clock, writing your seven
+        nights and checking every line. This usually takes 30 to 45 seconds.
+      </p>
+      <p className="quiz__clock" aria-hidden="true">
+        {seconds} s
+      </p>
+    </div>
   );
 }

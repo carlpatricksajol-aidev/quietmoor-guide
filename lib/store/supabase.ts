@@ -1,15 +1,28 @@
 // Supabase store, through its REST interface with plain fetch (server side only; the
-// service role key never reaches the browser). Tables are in supabase/schema.sql.
+// secret key never reaches the browser). Tables are in supabase/schema.sql.
 import type { GuideEvent, GuideItem, StoredGuide } from "@/lib/types";
 import type { Store } from "./index";
 
 export function supabaseStore(url: string, key: string): Store {
   const base = `${url.replace(/\/$/, "")}/rest/v1`;
-  const headers = {
+  // Supabase has two kinds of server key. The newer secret key ("sb_secret_...") goes in the
+  // apikey header only: it is not a JWT, and sending it as a bearer token can be refused.
+  // The older service_role key is a JWT and is sent in both.
+  const headers: Record<string, string> = {
     apikey: key,
-    authorization: `Bearer ${key}`,
     "content-type": "application/json",
   };
+  if (!key.startsWith("sb_")) headers.authorization = `Bearer ${key}`;
+
+  // The database's own reason (for example a missing grant), never the key.
+  async function reason(res: Response): Promise<string> {
+    try {
+      const body = (await res.json()) as { code?: string; message?: string; hint?: string };
+      return [body.code, body.message, body.hint].filter(Boolean).join(" | ");
+    } catch {
+      return "";
+    }
+  }
 
   async function send(table: string, rows: unknown): Promise<void> {
     const res = await fetch(`${base}/${table}`, {
@@ -17,12 +30,12 @@ export function supabaseStore(url: string, key: string): Store {
       headers: { ...headers, prefer: "return=minimal" },
       body: JSON.stringify(rows),
     });
-    if (!res.ok) throw new Error(`supabase insert into ${table} failed (${res.status})`);
+    if (!res.ok) throw new Error(`supabase insert into ${table} failed (${res.status}) ${await reason(res)}`);
   }
 
   async function get<T>(query: string): Promise<T[]> {
     const res = await fetch(`${base}/${query}`, { headers, cache: "no-store" });
-    if (!res.ok) throw new Error(`supabase read failed (${res.status})`);
+    if (!res.ok) throw new Error(`supabase read failed (${res.status}) ${await reason(res)}`);
     return (await res.json()) as T[];
   }
 
@@ -122,6 +135,13 @@ export function supabaseStore(url: string, key: string): Store {
         type: e.type,
         created_at: e.createdAt,
       });
+    },
+
+    async countGuidesSince(iso, upTo) {
+      const rows = await get<{ id: string }>(
+        `guides?select=id&created_at=gte.${encodeURIComponent(iso)}&limit=${upTo}`,
+      );
+      return rows.length;
     },
 
     async listEvents(guideId) {

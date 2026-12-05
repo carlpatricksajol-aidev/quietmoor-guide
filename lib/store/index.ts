@@ -10,6 +10,8 @@ export type Store = {
   getGuide(id: string): Promise<StoredGuide | null>;
   logEvent(e: GuideEvent): Promise<void>;
   listEvents(guideId: string): Promise<GuideEvent[]>;
+  // How many guides were made since this moment, counted no higher than `upTo`.
+  countGuidesSince(iso: string, upTo: number): Promise<number>;
 };
 
 export function getStore(): Store {

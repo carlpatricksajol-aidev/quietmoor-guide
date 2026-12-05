@@ -35,7 +35,7 @@ const PIPELINE: { title: string; file: string; text: string }[] = [
   {
     title: "Check",
     file: "lib/pipeline/6-check.ts",
-    text: "Code rules first: the step was selected for this customer, the reason contains that answer's words or times, no claim or amount, the time is inside their day. Then the swap test by a second, cheaper model: would this line be equally true for a different customer? A generic line is rewritten once. If it is still generic it is dropped, and the day is refilled from the approved list.",
+    text: "Code rules first: the step was selected for this customer, the reason contains that answer's words or times, no claim or amount, every time and number in the line comes from the approved step or the customer's own answers, and the time is inside their day. Then the swap test by a second, cheaper model: would this line be equally true for a different customer, and does it add anything the approved step does not say? A line that fails is rewritten once. If it fails again it is replaced by the approved wording of the same step, so a failed line costs some personal detail but never a step of the plan.",
   },
   {
     title: "Render",

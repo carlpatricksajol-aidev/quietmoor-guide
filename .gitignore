@@ -44,3 +44,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+.env*
+
+# full-size image sources (the site uses the WebP copies in public/brand)
+/brand-src/

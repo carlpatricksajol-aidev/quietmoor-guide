@@ -18,7 +18,7 @@ the guide says "Sample writer (no model key set)", and guides are kept in `.data
 Copy `.env.example` to `.env.local` to switch the real parts on:
 
 - `OPENROUTER_API_KEY`: the model writes the plan and runs the swap test.
-- `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`: guides and events go to Postgres.
+- `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (the project's secret key, `sb_secret_...`; the older service_role key also works): guides and events go to Postgres.
   Run `supabase/schema.sql` once in the project's SQL editor first.
 
 `npm run proof` makes guides for the 20 test customers and writes `proof/results.json`

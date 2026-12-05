@@ -507,6 +507,12 @@ code {
   color: var(--ink);
 }
 
+.quiz__clock {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
 .field {
   display: block;
   width: 100%;

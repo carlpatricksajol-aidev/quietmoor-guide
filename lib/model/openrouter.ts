@@ -48,6 +48,10 @@ export async function callJson<T>(call: JsonCall): Promise<T> {
         type: "json_schema",
         json_schema: { name: call.schemaName, strict: true, schema: call.schema },
       },
+      // These models think before they answer, and that thinking counts against max_tokens
+      // and the bill. Both jobs here are short and tightly specified, so the effort is kept
+      // low. (It cannot be switched off for the writer model: the provider refuses.)
+      reasoning: { effort: "low" },
       usage: { include: true },
     }),
     signal: AbortSignal.timeout(120_000),
@@ -71,7 +75,8 @@ export async function callJson<T>(call: JsonCall): Promise<T> {
 
   const choice = data.choices?.[0];
   const content = choice?.message?.content;
-  if (!content) throw new Error("model returned no content");
-  if (choice?.finish_reason === "length") throw new Error("model answer was cut off");
+  const where = `${call.schemaName}, ${data.usage?.completion_tokens ?? "?"} of ${call.maxTokens} tokens`;
+  if (!content) throw new Error(`model returned no content (${where})`);
+  if (choice?.finish_reason === "length") throw new Error(`model answer was cut off (${where})`);
   return parseJson(content) as T;
 }

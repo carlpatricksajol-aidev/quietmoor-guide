@@ -1,0 +1,782 @@
+{
+ "generatedAt": "2026-12-05T18:18:16.207Z",
+ "writer": "model",
+ "writerModel": "anthropic/claude-sonnet-5.5",
+ "checkerModel": "anthropic/claude-haiku-5.5",
+ "customers": 20,
+ "pairs": 190,
+ "identicalPairs": 0,
+ "overlap": {
+  "mean": 0.042,
+  "median": 0.034,
+  "max": 0.136,
+  "maxPair": [
+   "Priya",
+   "Owen"
+  ]
+ },
+ "seconds": {
+  "mean": 36.7,
+  "max": 43
+ },
+ "costUsd": {
+  "mean": 0.0529,
+  "total": 1.0575
+ },
+ "tokens": {
+  "meanIn": 12728,
+  "meanOut": 6710,
+  "meanCalls": 3.9
+ },
+ "checks": {
+  "lines": 534,
+  "rejectedByRules": 4,
+  "rewritten": 64,
+  "droppedGeneric": 40,
+  "backfilled": 44
+ },
+ "guides": [
+  {
+   "name": "Maya",
+   "goal": "fall asleep faster",
+   "wake": "6:30 am",
+   "bed": "10:30 pm",
+   "flags": [],
+   "lines": 26,
+   "seconds": 40.4,
+   "costUsd": 0.0602054,
+   "nearest": {
+    "name": "Sofia",
+    "share": 0.132
+   },
+   "intro": "Maya, you described a bad night as \"I lie there replaying every email I sent and it is 1 am before I notice.\" This week moves the replaying out of bed and onto paper earlier in the day. Each night uses a few steps picked from your answers, and Evening Blend is part of every evening.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "5:20 pm",
+     "what": "Close the work day on paper",
+     "how": "Before you stop at 5:30 pm, write tomorrow's top three tasks. Then close the laptop.",
+     "because": "You said your obstacles are \"stress about work\", so the emails get a place to land before the evening starts."
+    },
+    {
+     "time": "9:45 pm",
+     "what": "Mix your Evening Blend at 9:45 pm",
+     "how": "Mix one serving as the label says and drink it warm at 9:45 pm, the same time each day.",
+     "because": "Your schedule is \"6:30 am to 10:30 pm\", so the drink is set at 9:45 pm within that day."
+    },
+    {
+     "time": "10:30 pm",
+     "what": "Lights out",
+     "how": "Lights out at 10:30 pm. Same time tomorrow.",
+     "because": "You get up at 6:30 am and want lights out at 10:30 pm"
+    }
+   ]
+  },
+  {
+   "name": "Daniel",
+   "goal": "stop waking up in the night",
+   "wake": "5:45 am",
+   "bed": "9:45 pm",
+   "flags": [],
+   "lines": 27,
+   "seconds": 40.7,
+   "costUsd": 0.055531500000000004,
+   "nearest": {
+    "name": "Kate",
+    "share": 0.102
+   },
+   "intro": "Daniel, you described a bad night as \"I fall asleep fine, then I am wide awake at 3 and check the time every twenty minutes.\" This week is built around that: a darker room, no phone and no clock to watch, and a steady evening routine that ends with lights out at 9:45 pm.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "8:45 pm",
+     "what": "Charge the phone outside the bedroom",
+     "how": "At 8:45 pm, plug the phone in somewhere you cannot reach from bed. Use a simple alarm clock.",
+     "because": "You said \"your phone in bed\" keeps you up, and your goal is to stop waking up in the night."
+    },
+    {
+     "time": "9:00 pm",
+     "what": "Mix your Evening Blend at 9:00 pm",
+     "how": "Mix one serving as the label says and drink it warm at 9:00 pm, the same time each day. Tonight is the first one.",
+     "because": "Your quiz gave a day of \"5:45 am to 9:45 pm\", and this step was picked from that schedule."
+    },
+    {
+     "time": "9:45 pm",
+     "what": "Lights out at 9:45 pm",
+     "how": "Lights out at 9:45 pm. Same time tomorrow.",
+     "because": "You told us you go to bed at 9:45 pm, and this step was picked from your schedule of 5:45 am to 9:45 pm."
+    }
+   ]
+  },
+  {
+   "name": "Priya",
+   "goal": "switch off in the evening",
+   "wake": "7:15 am",
+   "bed": "11:30 pm",
+   "flags": [],
+   "lines": 27,
+   "seconds": 41.4,
+   "costUsd": 0.0522367,
+   "nearest": {
+    "name": "Owen",
+    "share": 0.136
+   },
+   "intro": "Priya, you told us about a night when \"I close the laptop at ten and my head is still in the meeting.\" This week gives that evening a clear ending, built around your 11:30 pm lights out and the end of the work day you said you wanted. Each night uses a few steps from your list, and Evening Blend is part of every one.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "9:30 pm",
+     "what": "Write the worry list",
+     "how": "At 9:30 pm, take five minutes with pen and paper. Write what is on your mind and one next step for each, then close the notebook.",
+     "because": "You said \"I needed something that marks the end of the work day.\" Closing the notebook is a clear end."
+    },
+    {
+     "time": "10:45 pm",
+     "what": "Mix your Evening Blend at 10:45 pm",
+     "how": "At 10:45 pm, mix one serving as the label says and drink it warm. Do the same again at the same time each day.",
+     "because": "You bought it because \"I needed something that marks the end of the work day.\""
+    },
+    {
+     "time": "11:30 pm",
+     "what": "Lights out",
+     "how": "Lights out at 11:30 pm. Same time tomorrow.",
+     "because": "Your goal is to \"switch off in the evening\", and you listed 11:30 pm as lights out."
+    }
+   ]
+  },
+  {
+   "name": "Tom",
+   "goal": "wake up feeling rested",
+   "wake": "6:00 am",
+   "bed": "10:00 pm",
+   "flags": [],
+   "lines": 27,
+   "seconds": 33.5,
+   "costUsd": 0.057621200000000004,
+   "nearest": {
+    "name": "Nadia",
+    "share": 0.065
+   },
+   "intro": "Tom, you said \"Eight hours in bed and I still feel like I was hit by a bus when the alarm goes.\" This week keeps your 6:00 am to 10:00 pm days steady and trims the late caffeine, with Evening Blend as your wind-down each evening. Each day is only 3 or 4 small steps.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "2:00 pm",
+     "what": "Make 2:00 pm your last caffeine",
+     "how": "After 2:00 pm, choose water or a caffeine-free drink.",
+     "because": "You told us your last caffeine is \"in the afternoon\" and that late caffeine keeps you up."
+    },
+    {
+     "time": "9:15 pm",
+     "what": "Mix Evening Blend at 9:15 pm",
+     "how": "Mix one serving as the label says and drink it warm at 9:15 pm.",
+     "because": "You said you bought it because \"An ad said it was caffeine free and I drink too much coffee already.\""
+    },
+    {
+     "time": "10:00 pm",
+     "what": "Lights out at 10:00 pm",
+     "how": "Switch off at 10:00 pm tonight, the same time you plan to keep all week.",
+     "because": "Your schedule is 6:00 am to 10:00 pm."
+    }
+   ]
+  },
+  {
+   "name": "Aisha",
+   "goal": "fall asleep faster",
+   "wake": "6:15 am",
+   "bed": "11:00 pm",
+   "flags": [
+    "pregnant"
+   ],
+   "lines": 26,
+   "seconds": 31.8,
+   "costUsd": 0.0421591,
+   "nearest": {
+    "name": "Raj",
+    "share": 0.099
+   },
+   "intro": "Aisha, you said \"The baby settles at nine, I scroll until midnight because it is the only quiet I get.\" This week keeps that quiet time yours, but moves it onto paper and a dim lamp so you can fall asleep faster. Each night is only 3 or 4 small steps.",
+   "safetyLines": [
+    "You told us you are pregnant or nursing. Talk to your doctor or midwife before you take Evening Blend or change your routine.",
+    "We have left the Evening Blend steps out of this plan until you have had that conversation."
+   ],
+   "day1": [
+    {
+     "time": "9:30 pm",
+     "what": "Switch to one lamp",
+     "how": "Turn off the main lights and use one lamp from 9:30 pm.",
+     "because": "Your goal is to \"fall asleep faster\" and your day runs 6:15 am to 11:00 pm."
+    },
+    {
+     "time": "10:00 pm",
+     "what": "Charge the phone away from bed",
+     "how": "At 10:00 pm, plug the phone in somewhere you cannot reach from bed. Use a simple alarm clock.",
+     "because": "You said \"your phone in bed\" keeps you up."
+    },
+    {
+     "time": "11:00 pm",
+     "what": "Lights out at 11:00 pm",
+     "how": "Switch off at 11:00 pm. Same time tomorrow.",
+     "because": "Your schedule is 6:15 am to 11:00 pm."
+    }
+   ]
+  },
+  {
+   "name": "Marcus",
+   "goal": "stop waking up in the night",
+   "wake": "4:00 pm",
+   "bed": "8:30 am",
+   "flags": [],
+   "lines": 27,
+   "seconds": 33.7,
+   "costUsd": 0.0452975,
+   "nearest": {
+    "name": "Daniel",
+    "share": 0.073
+   },
+   "intro": "Marcus, you described a bad night as \"After a run of nights my body has no idea what time it is and I sleep in two-hour pieces.\" This week keeps the same few anchors steady around your night shifts so your day sleep has a fixed shape. You said you bought Evening Blend because \"I work nights at the depot and need my day sleep to actually count.\"",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "7:45 am",
+     "what": "Mix your Evening Blend",
+     "how": "Mix one serving as the label says and drink it warm at 7:45 am, the same time each day.",
+     "because": "Your sleep window runs 4:00 pm to 8:30 am, so this sits right before lights out."
+    },
+    {
+     "time": "7:50 am",
+     "what": "Keep the light low on the way home",
+     "how": "After your shift, wear sunglasses on the way home around 7:50 am and go straight to your wind-down.",
+     "because": "You work \"night shifts\" and finish at 7:00 am, so the trip home is where this starts."
+    },
+    {
+     "time": "8:30 am",
+     "what": "Lights out at 8:30 am",
+     "how": "Lights out at 8:30 am. Same time tomorrow.",
+     "because": "Your schedule is 4:00 pm to 8:30 am, so this is the end of your sleep window."
+    }
+   ]
+  },
+  {
+   "name": "Helen",
+   "goal": "switch off in the evening",
+   "wake": "7:00 am",
+   "bed": "10:45 pm",
+   "flags": [
+    "medication"
+   ],
+   "lines": 27,
+   "seconds": 37.3,
+   "costUsd": 0.0582501,
+   "nearest": {
+    "name": "Elena",
+    "share": 0.08
+   },
+   "intro": "Helen, you told us a bad night looks like this: \"I sit in front of the TV until I am too tired to get up and go to bed properly.\" This week gives your evenings a shape, so bed becomes the next step rather than something you fall into. It is built around your 7:00 am to 10:45 pm day and the ritual you said you wanted.",
+   "safetyLines": [
+    "You told us you take prescription medication. Ask your doctor or pharmacist before you take Evening Blend.",
+    "We have left the Evening Blend steps out of this plan until you have had that conversation."
+   ],
+   "day1": [
+    {
+     "time": "2:45 pm",
+     "what": "Stop caffeine after 2:45 pm",
+     "how": "Make 2:45 pm your last caffeine. After that, choose water or a caffeine-free drink.",
+     "because": "Your last caffeine is \"in the afternoon\", so this gives it a clear end."
+    },
+    {
+     "time": "8:45 pm",
+     "what": "Write the worry list",
+     "how": "At 8:45 pm take five minutes with pen and paper. Write what is on your mind and one next step for each, then close the notebook.",
+     "because": "You said you want to \"switch off in the evening\", and this puts your thoughts down before the TV."
+    },
+    {
+     "time": "9:15 pm",
+     "what": "Switch to one lamp",
+     "how": "From 9:15 pm turn off the main lights and use one lamp.",
+     "because": "You wanted \"an evening ritual now that I am retired\", and softer light marks where it begins."
+    }
+   ]
+  },
+  {
+   "name": "Jordan",
+   "goal": "fall asleep faster",
+   "wake": "8:00 am",
+   "bed": "12:30 am",
+   "flags": [],
+   "lines": 27,
+   "seconds": 33.2,
+   "costUsd": 0.046348600000000004,
+   "nearest": {
+    "name": "Leila",
+    "share": 0.079
+   },
+   "intro": "Jordan, you described a bad night as \"One more episode turns into three and then I am doing maths on how little sleep I will get.\" This week turns your 10:00 pm finish and 12:30 am lights-out into a simple routine, one small step at a time. Each line says which of your answers it comes from.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "4:30 pm",
+     "what": "Make 4:30 pm your caffeine cut-off",
+     "how": "After 4:30 pm, choose water or a caffeine-free drink.",
+     "because": "You told us your last caffeine is \"in the evening\" and that \"late caffeine\" keeps you up."
+    },
+    {
+     "time": "11:30 pm",
+     "what": "Charge the phone out of reach",
+     "how": "At 11:30 pm, plug the phone in somewhere you cannot reach from bed. Use a simple alarm clock.",
+     "because": "You said \"your phone in bed\" keeps you up, and your goal is to fall asleep faster."
+    },
+    {
+     "time": "11:45 pm",
+     "what": "Mix your Evening Blend",
+     "how": "Mix one serving as the label says and drink it warm at 11:45 pm, the same time each day.",
+     "because": "You bought Evening Blend because, in your words, \"I finish late at the restaurant and cannot switch off when I get home.\""
+    }
+   ]
+  },
+  {
+   "name": "Sofia",
+   "goal": "wake up feeling rested",
+   "wake": "5:30 am",
+   "bed": "9:30 pm",
+   "flags": [],
+   "lines": 27,
+   "seconds": 38.9,
+   "costUsd": 0.07074730000000001,
+   "nearest": {
+    "name": "Maya",
+    "share": 0.132
+   },
+   "intro": "Sofia, you told us your bad night looks like this: \"I wake up before the alarm with my jaw clenched and a to-do list already running.\" This week moves that list onto paper before bed, so it has somewhere else to be. Evening Blend comes every evening, and each day has 3 or 4 small steps.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "2:20 pm",
+     "what": "Write tomorrow's top three, then close up",
+     "how": "Before you stop at 2:30 pm, write tomorrow's top three tasks at 2:20 pm. Then close the laptop.",
+     "because": "You named \"stress about work\" as something that keeps you up, and this puts the work on paper before you leave it."
+    },
+    {
+     "time": "8:45 pm",
+     "what": "Mix your Evening Blend at 8:45 pm",
+     "how": "Mix one serving as the label says and drink it warm at 8:45 pm, the same time each day.",
+     "because": "Your day runs 5:30 am to 9:30 pm, and this is the drink for the evening end of it."
+    },
+    {
+     "time": "9:30 pm",
+     "what": "Lights out at 9:30 pm",
+     "how": "Lights out at 9:30 pm. Same time tomorrow.",
+     "because": "You told us lights out is 9:30 pm, with a 5:30 am start, so tonight begins that routine."
+    }
+   ]
+  },
+  {
+   "name": "Ben",
+   "goal": "stop waking up in the night",
+   "wake": "6:45 am",
+   "bed": "10:15 pm",
+   "flags": [],
+   "lines": 26,
+   "seconds": 35.6,
+   "costUsd": 0.048177,
+   "nearest": {
+    "name": "Aisha",
+    "share": 0.079
+   },
+   "intro": "Ben, you said a bad night looks like this: \"My partner comes to bed late, wakes me, and then I am up for an hour.\" This week is built around that, and around the two tubs you bought so you could both try going to bed at the same time. Each night has a few small steps, each tied to your own answers.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "8:25 pm",
+     "what": "Agree the night plan together",
+     "how": "At 8:25 pm, agree with your partner who goes to bed when, and who gets up if someone wakes.",
+     "because": "You bought two tubs so you \"could both try going to bed at the same time\"."
+    },
+    {
+     "time": "9:30 pm",
+     "what": "Mix your Evening Blend",
+     "how": "Mix one serving as the label says and drink it warm at 9:30 pm, the same time each day.",
+     "because": "Your day runs 6:45 am to 10:15 pm, so 9:30 pm sits before lights out."
+    },
+    {
+     "time": "10:15 pm",
+     "what": "Lights out at 10:15 pm",
+     "how": "Switch off at 10:15 pm tonight, the end of your 6:45 am to 10:15 pm day. Same time tomorrow.",
+     "because": "Your schedule is 6:45 am to 10:15 pm, so 10:15 pm is the lights-out time you already gave us."
+    }
+   ]
+  },
+  {
+   "name": "Grace",
+   "goal": "fall asleep faster",
+   "wake": "7:30 am",
+   "bed": "11:15 pm",
+   "flags": [
+    "condition"
+   ],
+   "lines": 27,
+   "seconds": 43,
+   "costUsd": 0.0628741,
+   "nearest": {
+    "name": "Sam",
+    "share": 0.053
+   },
+   "intro": "Grace, you described a bad night as \"Hot, restless, and I keep turning the pillow over looking for the cool side.\" This week keeps a few things the same while your rota moves, which is what you said you wanted. Each night adds one small step, built around your room, your times and your goal to fall asleep faster.",
+   "safetyLines": [
+    "You told us you have a diagnosed medical condition. Show this plan to your doctor before you start it.",
+    "We have left the Evening Blend steps out of this plan until you have had that conversation."
+   ],
+   "day1": [
+    {
+     "time": "10:50 pm",
+     "what": "Cool and darken your bedroom",
+     "how": "At 10:50 pm, open a window or turn the heating down. Cover or switch off any light you can see from bed.",
+     "because": "You said \"Hot, restless, and I keep turning the pillow over looking for the cool side.\""
+    },
+    {
+     "time": "11:05 pm",
+     "what": "Put mask and earplugs by the bed",
+     "how": "At 11:05 pm, set an eye mask and earplugs on the bedside table. You should be able to reach them without getting up.",
+     "because": "Your answer to what keeps you up was \"noise or light in the bedroom\"."
+    },
+    {
+     "time": "11:15 pm",
+     "what": "Lights out at 11:15 pm",
+     "how": "Switch off at 11:15 pm. Do the same tomorrow.",
+     "because": "Your schedule runs from 7:30 am to 11:15 pm."
+    }
+   ]
+  },
+  {
+   "name": "Owen",
+   "goal": "switch off in the evening",
+   "wake": "7:45 am",
+   "bed": "12:00 am",
+   "flags": [],
+   "lines": 27,
+   "seconds": 39.7,
+   "costUsd": 0.0588184,
+   "nearest": {
+    "name": "Priya",
+    "share": 0.136
+   },
+   "intro": "Owen, you said a bad night looks like this: \"I answer Slack from bed and then lie awake angry about it.\" This week is built around that, with your phone out of reach and work put down on paper before bed. You get up at 7:45 am and want lights out at 12:00 am, so every step sits in your own evening.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "4:00 pm",
+     "what": "Make 4:00 pm your caffeine cut-off",
+     "how": "After 4:00 pm, choose water or a caffeine-free drink instead.",
+     "because": "You said your last caffeine is \"in the evening\", so the line starts earlier."
+    },
+    {
+     "time": "11:00 pm",
+     "what": "Charge the phone out of reach",
+     "how": "At 11:00 pm, plug the phone in somewhere you cannot reach from bed. Use a simple alarm clock.",
+     "because": "Your bad night starts with \"I answer Slack from bed and then lie awake angry about it.\""
+    },
+    {
+     "time": "11:15 pm",
+     "what": "Mix your Evening Blend",
+     "how": "Mix one serving as the label says and drink it warm at 11:15 pm, the same time each day.",
+     "because": "Your day runs 7:45 am to 12:00 am, so a fixed time at 11:15 pm fits it."
+    }
+   ]
+  },
+  {
+   "name": "Leila",
+   "goal": "wake up feeling rested",
+   "wake": "6:50 am",
+   "bed": "11:40 pm",
+   "flags": [],
+   "lines": 27,
+   "seconds": 34.3,
+   "costUsd": 0.04998329999999999,
+   "nearest": {
+    "name": "Priya",
+    "share": 0.095
+   },
+   "intro": "Leila, you described a bad morning as \"I snooze four times and start the day already late and already annoyed.\" This week is built around your 6:50 am wake-up and 11:40 pm lights out, so mornings with your kids feel less rushed. Each night has a few small steps, and every line says which of your answers it comes from.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "10:40 pm",
+     "what": "Charge your phone out of reach",
+     "how": "At 10:40 pm, plug the phone in somewhere you cannot reach from bed. Use a simple alarm clock.",
+     "because": "You said \"your phone in bed\" keeps you up, so the phone moves out of the bedroom."
+    },
+    {
+     "time": "10:55 pm",
+     "what": "Mix your Evening Blend",
+     "how": "Mix one serving as the label says and drink it warm at 10:55 pm, the same time each day.",
+     "because": "You bought Evening Blend because, in your words, \"I want mornings where I am not rushing my kids out the door.\""
+    },
+    {
+     "time": "11:40 pm",
+     "what": "Lights out at 11:40 pm",
+     "how": "Lights out at 11:40 pm. Same time tomorrow.",
+     "because": "Your \"irregular hours\" keep you up, and your lights-out time is 11:40 pm."
+    }
+   ]
+  },
+  {
+   "name": "Chris",
+   "goal": "stop waking up in the night",
+   "wake": "6:20 am",
+   "bed": "11:00 pm",
+   "flags": [],
+   "lines": 27,
+   "seconds": 33.8,
+   "costUsd": 0.054920500000000004,
+   "nearest": {
+    "name": "Raj",
+    "share": 0.067
+   },
+   "intro": "Chris, you described a bad night as \"Big dinner at nine, heartburn at two, awake until the birds start.\" This week moves the day around that night, starting with the last coffee and the last full meal. Each evening ends with your Evening Blend and lights out.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "3:00 pm",
+     "what": "Make 3:00 pm your last caffeine",
+     "how": "After 3:00 pm, choose water or a caffeine-free drink instead.",
+     "because": "You said your last caffeine is \"in the evening\", and \"late caffeine\" keeps you up."
+    },
+    {
+     "time": "8:00 pm",
+     "what": "Finish dinner by 8:00 pm",
+     "how": "Aim to finish your last full meal by 8:00 pm tonight, well before the \"Big dinner at nine\" you described.",
+     "because": "You told us \"late meals\" keep you up, and the \"Big dinner at nine\" led to your bad night."
+    },
+    {
+     "time": "10:15 pm",
+     "what": "Drink your Evening Blend at 10:15 pm",
+     "how": "Mix one serving as the label says and drink it warm at 10:15 pm, the same time each day.",
+     "because": "Your day runs from 6:20 am to lights out at 11:00 pm, so 10:15 pm fits just before bed."
+    }
+   ]
+  },
+  {
+   "name": "Nadia",
+   "goal": "fall asleep faster",
+   "wake": "6:00 am",
+   "bed": "10:00 pm",
+   "flags": [],
+   "lines": 26,
+   "seconds": 35.6,
+   "costUsd": 0.0439723,
+   "nearest": {
+    "name": "Maya",
+    "share": 0.109
+   },
+   "intro": "Nadia, you said your bad nights look like this: \"My mind goes through every conversation of the day and what I should have said.\" This week gives those thoughts a place to go before bed, and keeps your evening on a steady 6:00 am to 10:00 pm rhythm. Each night has just a few steps.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "8:00 pm",
+     "what": "Write the worry list",
+     "how": "At 8:00 pm, take five minutes with pen and paper. Write what is on your mind and one next step for each, then close the notebook.",
+     "because": "You said racing thoughts keep you up, and your goal is to fall asleep faster."
+    },
+    {
+     "time": "9:15 pm",
+     "what": "Mix your Evening Blend",
+     "how": "Mix one serving as the label says and drink it warm at 9:15 pm.",
+     "because": "You bought it because \"I do not drink caffeine at all so I liked that it has none.\""
+    },
+    {
+     "time": "10:00 pm",
+     "what": "Lights out at 10:00 pm",
+     "how": "Switch off at 10:00 pm. Same time tomorrow.",
+     "because": "Your schedule runs 6:00 am to 10:00 pm."
+    }
+   ]
+  },
+  {
+   "name": "Sam",
+   "goal": "wake up feeling rested",
+   "wake": "4:45 am",
+   "bed": "8:45 pm",
+   "flags": [],
+   "lines": 26,
+   "seconds": 41.7,
+   "costUsd": 0.0581129,
+   "nearest": {
+    "name": "Leila",
+    "share": 0.067
+   },
+   "intro": "Sam, you described a bad night as \"Earlies one week, lates the next, and on the swap day I feel jet-lagged at home.\" This week is built around the one thing that stays put for you: up at 4:45 am and lights out at 8:45 pm. Each night has a few small steps, and every one says which of your answers it comes from.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "7:05 pm",
+     "what": "Get tomorrow ready before bed",
+     "how": "At about 7:05 pm, lay out your clothes, pack your bag and set the alarm for 4:45 am.",
+     "because": "You said \"kids or a partner waking you\" keeps you up, so nothing should be left to think about in bed."
+    },
+    {
+     "time": "8:00 pm",
+     "what": "Mix your Evening Blend",
+     "how": "Mix one serving as the label says and drink it warm at 8:00 pm.",
+     "because": "Your schedule is \"4:45 am to 8:45 pm\", so 8:00 pm sits just before lights out."
+    },
+    {
+     "time": "8:45 pm",
+     "what": "Lights out at 8:45 pm",
+     "how": "Switch off at 8:45 pm. Same time tomorrow.",
+     "because": "Your schedule is \"4:45 am to 8:45 pm\"."
+    }
+   ]
+  },
+  {
+   "name": "Elena",
+   "goal": "switch off in the evening",
+   "wake": "6:10 am",
+   "bed": "11:30 pm",
+   "flags": [],
+   "lines": 27,
+   "seconds": 40.8,
+   "costUsd": 0.0566637,
+   "nearest": {
+    "name": "Priya",
+    "share": 0.087
+   },
+   "intro": "Elena, you said a bad night looks like this: \"I clean the kitchen at eleven at night because it is the first time nobody needs me.\" This week gives you small evening steps that build toward the \"ten minutes in the evening that are only mine\" you bought Evening Blend for. Each night is short, so it can be done.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "9:30 pm",
+     "what": "Write the worry list",
+     "how": "At 9:30 pm, take pen and paper and write what is on your mind with one next step for each. Close the notebook.",
+     "because": "You told us racing thoughts keep you up, and your goal is to \"switch off in the evening\"."
+    },
+    {
+     "time": "10:45 pm",
+     "what": "Mix your Evening Blend, Elena",
+     "how": "Mix one serving as the label says and drink it warm at 10:45 pm, the same time each day.",
+     "because": "You bought it because \"I wanted ten minutes in the evening that are only mine.\""
+    },
+    {
+     "time": "11:30 pm",
+     "what": "Lights out at 11:30 pm",
+     "how": "Switch the lights off at 11:30 pm. Same time tomorrow.",
+     "because": "Your schedule is up at 6:10 am and lights out at 11:30 pm."
+    }
+   ]
+  },
+  {
+   "name": "Raj",
+   "goal": "fall asleep faster",
+   "wake": "7:00 am",
+   "bed": "11:00 pm",
+   "flags": [],
+   "lines": 27,
+   "seconds": 32.5,
+   "costUsd": 0.0495668,
+   "nearest": {
+    "name": "Aisha",
+    "share": 0.099
+   },
+   "intro": "Raj, you described a bad night as \"Late gym, late protein shake, then I am buzzing until one.\" This week moves the buzz earlier in the day and gives your evening a steady wind-down, ending with lights out at 11:00 pm. Each night uses only a few steps, so it stays doable.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "3:00 pm",
+     "what": "Make 3:00 pm your caffeine cut-off",
+     "how": "After 3:00 pm, choose water or a caffeine-free drink instead.",
+     "because": "You said your last caffeine is \"in the evening\", and \"late caffeine\" keeps you up."
+    },
+    {
+     "time": "10:15 pm",
+     "what": "Mix your Evening Blend at 10:15 pm",
+     "how": "Mix one serving as the label says and drink it warm at 10:15 pm, the same time each day.",
+     "because": "Your schedule runs \"7:00 am to 11:00 pm\", so 10:15 pm sits just before lights out."
+    },
+    {
+     "time": "11:00 pm",
+     "what": "Lights out at 11:00 pm tonight",
+     "how": "Switch off at 11:00 pm, the end of your 7:00 am to 11:00 pm day. Same time tomorrow.",
+     "because": "Your schedule is \"7:00 am to 11:00 pm\", and this step is set to that."
+    }
+   ]
+  },
+  {
+   "name": "Kate",
+   "goal": "stop waking up in the night",
+   "wake": "7:20 am",
+   "bed": "10:50 pm",
+   "flags": [
+    "medication",
+    "condition"
+   ],
+   "lines": 27,
+   "seconds": 39.5,
+   "costUsd": 0.05088399999999999,
+   "nearest": {
+    "name": "Daniel",
+    "share": 0.102
+   },
+   "intro": "Kate, you described a bad night as \"The street light comes through the blind and the neighbours' dog starts at five.\" This week builds around that: block the light, soften the noise, and make a plan for when you wake. Each step is small and set to your own 7:20 am to 10:50 pm day.",
+   "safetyLines": [
+    "You told us you take prescription medication. Ask your doctor or pharmacist before you take Evening Blend.",
+    "You told us you have a diagnosed medical condition. Show this plan to your doctor before you start it.",
+    "We have left the Evening Blend steps out of this plan until you have had that conversation."
+   ],
+   "day1": [
+    {
+     "time": "10:25 pm",
+     "what": "Make the bedroom cool and dark",
+     "how": "At 10:25 pm, open a window or turn the heating down. Cover or switch off any light you can see from bed.",
+     "because": "You said what keeps you up is \"noise or light in the bedroom\"."
+    },
+    {
+     "time": "10:40 pm",
+     "what": "Put mask and earplugs by the bed",
+     "how": "At 10:40 pm, put an eye mask and earplugs on the bedside table so you can reach them without getting up.",
+     "because": "You said \"The street light comes through the blind and the neighbours' dog starts at five.\""
+    },
+    {
+     "time": "10:50 pm",
+     "what": "Lights out at 10:50 pm",
+     "how": "Switch off at 10:50 pm. Do the same time tomorrow.",
+     "because": "Your day runs from getting up at 7:20 am to lights out at 10:50 pm."
+    }
+   ]
+  },
+  {
+   "name": "Will",
+   "goal": "switch off in the evening",
+   "wake": "9:00 am",
+   "bed": "1:30 am",
+   "flags": [],
+   "lines": 26,
+   "seconds": 25.8,
+   "costUsd": 0.035179,
+   "nearest": {
+    "name": "Owen",
+    "share": 0.078
+   },
+   "intro": "Will, you said \"I game with friends in another time zone and suddenly it is two in the morning.\" This week is built around your own clock, 9:00 am to 1:30 am, with work ending at 11:00 pm. Each night has a few small steps that help you switch off in the evening.",
+   "safetyLines": [],
+   "day1": [
+    {
+     "time": "11:15 pm",
+     "what": "Take ten screen-free minutes after work",
+     "how": "After you finish at 11:00 pm, take ten minutes with no screen before you start the evening. Aim for about 11:15 pm.",
+     "because": "Your goal is to \"switch off in the evening\" and you finish work at 11:00 pm."
+    },
+    {
+     "time": "12:45 am",
+     "what": "Mix your Evening Blend",
+     "how": "Mix one serving as the label says and drink it warm at 12:45 am. Keep to that time each day.",
+     "because": "Your schedule is 9:00 am to 1:30 am, so 12:45 am sits before lights out."
+    },
+    {
+     "time": "1:30 am",
+     "what": "Lights out at 1:30 am",
+     "how": "Switch off at 1:30 am. Same time tomorrow.",
+     "because": "Your schedule is 9:00 am to 1:30 am."
+    }
+   ]
+  }
+ ]
+}

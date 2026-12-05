@@ -13,6 +13,8 @@ import { bannedClaim, becauseIsTied, checkDraft, codeCheck } from "@/lib/pipelin
 import { doneItems, tomorrowsTip } from "@/lib/pipeline/8-learn";
 import { makeGuide } from "@/lib/pipeline/run";
 import { emptyUsage } from "@/lib/model/openrouter";
+import { underDailyCap } from "@/lib/rate-limit";
+import type { Store } from "@/lib/store";
 import { insideDay, parseTime } from "@/lib/time";
 import type { GuideEvent, GuideItem, RawAnswers } from "@/lib/types";
 
@@ -138,6 +140,46 @@ test("selection: two different customers get different sets", () => {
 
 // ---- Step 6: code checks ----
 
+test("checks: a time or number the writer made up is rejected, the customer's own are kept", () => {
+  const { profile, allowed, candidates } = setup(maya);
+  const check = (over: Parameters<typeof line>[0]) => codeCheck(line(over), profile, allowed, candidates);
+  // The step's own text and the clock time step 4 gave it.
+  assert.equal(check({ how: "At 8:30 pm, take five minutes with pen and paper." }), null);
+  // The customer's own times, with or without am/pm.
+  assert.equal(check({ how: "Take five minutes before lights out at 10:30." }), null);
+  // A time from nowhere, a number from nowhere, a number written as a word.
+  assert.equal(check({ how: "At 7:15 pm, take five minutes with pen and paper." })?.rule, "number_not_approved");
+  assert.equal(check({ how: "Take 20 minutes with pen and paper." })?.rule, "number_not_approved");
+  assert.equal(check({ how: "Take twenty minutes with pen and paper." })?.rule, "number_not_approved");
+});
+
+test("checks: every stand-in line passes the number rule for all 20 test customers", () => {
+  for (const answers of TEST_CUSTOMERS) {
+    const { profile, allowed, candidates } = setup(answers);
+    for (const day of standInDraft(profile, candidates).days) {
+      for (const item of day.items) {
+        assert.equal(codeCheck({ ...item, day: day.day }, profile, allowed, candidates), null, `${profile.firstName} ${item.tipId}`);
+      }
+    }
+  }
+});
+
+test("checks: a line the rules throw out comes back in the approved wording, and the product is there every night", async () => {
+  const { profile, candidates } = setup(maya);
+  const draft = standInDraft(profile, candidates);
+  // Break the product line on night 2 and remove it from night 5 altogether.
+  const product = candidates.find((c) => c.tip.product)!.tip.id;
+  draft.days[1].items = draft.days[1].items.map((i) => (i.tipId === product ? { ...i, how: "Take 300 mg at 9 pm." } : i));
+  draft.days[4].items = draft.days[4].items.filter((i) => i.tipId !== product);
+  const { lines, report } = await checkDraft({ draft, profile, candidates, useModel: false, usage: emptyUsage() });
+  assert.equal(report.rejected.length, 1);
+  for (let d = 1; d <= 7; d++) {
+    const mine = lines.filter((l) => l.day === d && l.tipId === product);
+    assert.equal(mine.length, 1, `night ${d}`);
+    assert.doesNotMatch(mine[0].how, /300 mg/);
+  }
+});
+
 test("checks: a line with no because is rejected", () => {
   const { profile, allowed } = setup(maya);
   assert.equal(codeCheck(line({ because: "" }), profile, allowed)?.rule, "because_not_tied");
@@ -259,4 +301,23 @@ test("learn: ticks and un-ticks resolve to the latest state, and tomorrow's tip 
   const done = doneItems(events);
   assert.deepEqual([...done], [day1[0].id]);
   assert.equal(tomorrowsTip(g, done)?.day, 2);
+});
+
+// ---- The spending limit ----
+
+test("daily cap: closed once the store holds the day's allowance, and it asks only about today", async () => {
+  let asked = "";
+  const storeWith = (n: number) =>
+    ({
+      countGuidesSince: async (iso: string, upTo: number) => {
+        asked = iso;
+        return Math.min(n, upTo);
+      },
+    }) as unknown as Store;
+  const noon = Date.parse("2026-12-08T12:00:00.000Z");
+  assert.equal(await underDailyCap(storeWith(0), noon), true);
+  assert.equal(await underDailyCap(storeWith(59), noon), true);
+  assert.equal(await underDailyCap(storeWith(60), noon), false);
+  assert.equal(await underDailyCap(storeWith(5000), noon), false);
+  assert.equal(asked, "2026-12-08T00:00:00.000Z");
 });

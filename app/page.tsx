@@ -93,7 +93,7 @@ export default function Home() {
               <dt>Checked before you see it</dt>
               <dd>
                 Steps come from an approved list. A line that could be handed to another customer
-                unchanged is rewritten or removed. Three safety questions can take steps out, and no
+                unchanged is rewritten, or replaced by the approved wording. Three safety questions can take steps out, and no
                 writer can put them back.
               </dd>
             </div>

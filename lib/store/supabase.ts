@@ -1,0 +1,139 @@
+// Supabase store, through its REST interface with plain fetch (server side only; the
+// service role key never reaches the browser). Tables are in supabase/schema.sql.
+import type { GuideEvent, GuideItem, StoredGuide } from "@/lib/types";
+import type { Store } from "./index";
+
+export function supabaseStore(url: string, key: string): Store {
+  const base = `${url.replace(/\/$/, "")}/rest/v1`;
+  const headers = {
+    apikey: key,
+    authorization: `Bearer ${key}`,
+    "content-type": "application/json",
+  };
+
+  async function send(table: string, rows: unknown): Promise<void> {
+    const res = await fetch(`${base}/${table}`, {
+      method: "POST",
+      headers: { ...headers, prefer: "return=minimal" },
+      body: JSON.stringify(rows),
+    });
+    if (!res.ok) throw new Error(`supabase insert into ${table} failed (${res.status})`);
+  }
+
+  async function get<T>(query: string): Promise<T[]> {
+    const res = await fetch(`${base}/${query}`, { headers, cache: "no-store" });
+    if (!res.ok) throw new Error(`supabase read failed (${res.status})`);
+    return (await res.json()) as T[];
+  }
+
+  return {
+    kind: "supabase",
+
+    async saveGuide(g) {
+      const profileId = crypto.randomUUID();
+      await send("profiles", {
+        id: profileId,
+        first_name: g.profile.firstName,
+        answers: g.answers,
+        profile: g.profile,
+        created_at: g.createdAt,
+      });
+      await send("guides", {
+        id: g.id,
+        profile_id: profileId,
+        title: g.title,
+        intro: g.intro,
+        focus: g.focus,
+        safety_lines: g.safetyLines,
+        removed_tip_ids: g.removedTipIds,
+        writer: g.writer,
+        model: g.model,
+        usage: g.usage,
+        ms: g.ms,
+        checks: g.checks,
+        created_at: g.createdAt,
+      });
+      await send(
+        "guide_items",
+        g.items.map((i, position) => ({
+          id: i.id,
+          guide_id: g.id,
+          day: i.day,
+          position,
+          tip_id: i.tipId,
+          what: i.what,
+          at_time: i.when,
+          how: i.how,
+          because: i.because,
+          answer_key: i.answerKey,
+        })),
+      );
+    },
+
+    async getGuide(id) {
+      type Row = Record<string, unknown> & { profiles: { answers: unknown; profile: unknown } };
+      const rows = await get<Row>(`guides?id=eq.${id}&select=*,profiles(answers,profile)`);
+      const row = rows[0];
+      if (!row) return null;
+      type ItemRow = {
+        id: string;
+        day: number;
+        tip_id: string;
+        what: string;
+        at_time: string;
+        how: string;
+        because: string;
+        answer_key: GuideItem["answerKey"];
+      };
+      const items = await get<ItemRow>(`guide_items?guide_id=eq.${id}&order=position.asc`);
+      return {
+        id: row.id as string,
+        createdAt: row.created_at as string,
+        answers: row.profiles.answers as StoredGuide["answers"],
+        profile: row.profiles.profile as StoredGuide["profile"],
+        title: row.title as string,
+        intro: row.intro as string,
+        focus: row.focus as StoredGuide["focus"],
+        items: items.map((i) => ({
+          id: i.id,
+          day: i.day,
+          tipId: i.tip_id,
+          what: i.what,
+          when: i.at_time,
+          how: i.how,
+          because: i.because,
+          answerKey: i.answer_key,
+        })),
+        safetyLines: row.safety_lines as string[],
+        removedTipIds: row.removed_tip_ids as string[],
+        writer: row.writer as StoredGuide["writer"],
+        model: (row.model as string | null) ?? null,
+        usage: (row.usage as StoredGuide["usage"]) ?? null,
+        ms: row.ms as number,
+        checks: row.checks as StoredGuide["checks"],
+      };
+    },
+
+    async logEvent(e) {
+      await send("events", {
+        id: e.id,
+        guide_id: e.guideId,
+        item_id: e.itemId,
+        type: e.type,
+        created_at: e.createdAt,
+      });
+    },
+
+    async listEvents(guideId) {
+      type Row = { id: string; guide_id: string; item_id: string | null; type: GuideEvent["type"]; created_at: string };
+      const rows = await get<Row>(`events?guide_id=eq.${guideId}&order=created_at.asc`);
+      return rows.map((r) => ({
+        id: r.id,
+        guideId: r.guide_id,
+        itemId: r.item_id,
+        type: r.type,
+        createdAt: r.created_at,
+      }));
+    },
+  };
+}

@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quiz to personal guide (work sample)
 
-## Getting Started
+A quiz that turns one customer's answers into a personal 7-night plan, for a made-up
+wellness brand (Quietmoor, Evening Blend). Built by Carl Sajol. Not medical advice.
 
-First, run the development server:
+Stack: Next.js (App Router, TypeScript), Postgres on Supabase, Claude through OpenRouter.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run it
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    npm install
+    npm run dev          # http://localhost:3000
+    npm test             # unit tests, no live service is called
+    npm run build
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+With no keys the app still works: a stand-in writer fills the plan from the approved list,
+the guide says "Sample writer (no model key set)", and guides are kept in `.data/store.json`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local` to switch the real parts on:
 
-## Learn More
+- `OPENROUTER_API_KEY`: the model writes the plan and runs the swap test.
+- `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`: guides and events go to Postgres.
+  Run `supabase/schema.sql` once in the project's SQL editor first.
 
-To learn more about Next.js, take a look at the following resources:
+`npm run proof` makes guides for the 20 test customers and writes `proof/results.json`
+(overlap between guides, time and cost per guide). The `/proof` page shows that file and
+nothing else; a run without a model key is written to a separate file the page ignores.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## The pipeline (lib/pipeline)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Step | File | What it does |
+| --- | --- | --- |
+| 1 Quiz | `1-quiz.ts` | Accepts only well-formed answers |
+| 2 Profile | `2-profile.ts` | One typed record; keeps the customer's own sentences |
+| 3 Safety gate | `3-safety.ts` | Code, no model: removes unsafe steps, adds fixed doctor lines |
+| 4 Select | `4-select.ts` | Picks from the approved list, sets each step's clock time |
+| 5 Write | `5-write.ts` | Model writer (structured output) and the stand-in writer |
+| 6 Check | `6-check.ts` | Code rules, then the swap test: rewrite once or drop |
+| 7 Render | `7-render.ts` | The branded page; prints as a clean PDF |
+| 8 Learn | `8-learn.ts` | Events, and the next tip from what is not done |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`run.ts` runs them in order. The approved list is `lib/library/tips.ts` (demo content, not
+reviewed by a clinician). The model client is `lib/model/openrouter.ts`. Storage is
+`lib/store/` (Supabase, or a local file). Pages are in `app/`, tests in `tests/`.

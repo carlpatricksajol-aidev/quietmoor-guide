@@ -91,3 +91,24 @@ motion.
 - `/checkout` an order summary for a plan and a plain notice that this is a demo. There is no
   form on it: no email, no address, no card.
 - `/how` the nine steps; `/proof` the measured numbers from `proof/results.json`.
+
+## The CEO dashboard (`/ceo`)
+
+A second work sample on the same brand: the daily profit and loss and a CEO view. Six pages, each named by the question it answers.
+
+| Page | Question | What is on it |
+|---|---|---|
+| Today | Did we make money yesterday? | What yesterday kept after ads, what changed against the 7-day average, the month against its target |
+| Profit and loss | Where did every dollar go? | The statement beside the period before, where each $100 went, day by day |
+| Growth | What does a new customer cost? | Sales per ad dollar, cost of a new customer against the first order, by channel |
+| Subscribers | Are people staying? | Active plans, plan revenue, cancellations, failed payments won back, how long each month's subscribers stay |
+| Products | What sells, and what does it earn? | Sales, units and margin for each product |
+| Quiz | Is the quiz turning visitors into customers? | The path from a visit to a plan, and live figures from this demo's database |
+
+What is real and what is not:
+
+- Quietmoor has no orders, so the store's sales, costs and subscribers are **sample numbers**, made day by day in `lib/ceo/sample.ts` from each day's date (the history never changes). Every page says so.
+- The figures marked **Live** on the Quiz page are counted from this demo's own database (`lib/ceo/live.ts`): guides written, seconds and cost per guide, lines the checks stopped, steps ticked.
+- Every sum is worked out in `lib/ceo/pnl.ts` from daily rows, and that file does not know the rows are a sample. In a real store the rows are filled from Shopify (orders, refunds), the subscription app (renewals, failed payments), the ad platforms (spend) and this app's own tables (the quiz).
+- "What changed" is written by code, not a model: each measure is compared with its own 7-day average and the three furthest from it are written out.
+- The charts are drawn by hand in `components/ceo/Charts.tsx`; there is no chart library.

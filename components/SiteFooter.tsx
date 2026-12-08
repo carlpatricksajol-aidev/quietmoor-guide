@@ -28,6 +28,7 @@ const COLUMNS: { title: string; links: { href: string; text: string }[] }[] = [
       { href: "/#faq", text: "Questions" },
       { href: "/how", text: "How it is built" },
       { href: "/proof", text: "Proof" },
+      { href: "/ceo", text: "CEO dashboard" },
     ],
   },
 ];

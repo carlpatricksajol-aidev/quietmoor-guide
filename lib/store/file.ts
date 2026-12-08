@@ -2,7 +2,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { GuideEvent, StoredGuide } from "@/lib/types";
-import type { Store } from "./index";
+import { briefOf, type Store } from "./index";
 
 type Data = { guides: StoredGuide[]; events: GuideEvent[] };
 
@@ -41,5 +41,9 @@ export function fileStore(): Store {
     listEvents: async (guideId) => (await read()).events.filter((e) => e.guideId === guideId),
     countGuidesSince: async (iso, upTo) =>
       Math.min(upTo, (await read()).guides.filter((g) => g.createdAt >= iso).length),
+    overview: async () => {
+      const d = await read();
+      return { guides: d.guides.map(briefOf), events: d.events.map((e) => ({ guideId: e.guideId, type: e.type })) };
+    },
   };
 }

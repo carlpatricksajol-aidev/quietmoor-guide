@@ -1,7 +1,7 @@
 // Supabase store, through its REST interface with plain fetch (server side only; the
 // secret key never reaches the browser). Tables are in supabase/schema.sql.
 import type { GuideEvent, GuideItem, StoredGuide } from "@/lib/types";
-import type { Store } from "./index";
+import { briefOf, type Store } from "./index";
 
 export function supabaseStore(url: string, key: string): Store {
   const base = `${url.replace(/\/$/, "")}/rest/v1`;
@@ -142,6 +142,34 @@ export function supabaseStore(url: string, key: string): Store {
         `guides?select=id&created_at=gte.${encodeURIComponent(iso)}&limit=${upTo}`,
       );
       return rows.length;
+    },
+
+    async overview() {
+      type Row = {
+        created_at: string;
+        writer: StoredGuide["writer"];
+        ms: number;
+        usage: StoredGuide["usage"];
+        checks: StoredGuide["checks"];
+        profiles: { answers: StoredGuide["answers"] };
+      };
+      const [guides, events] = await Promise.all([
+        get<Row>("guides?select=created_at,writer,ms,usage,checks,profiles(answers)&order=created_at.desc&limit=5000"),
+        get<{ guide_id: string; type: GuideEvent["type"] }>("events?select=guide_id,type&limit=50000"),
+      ]);
+      return {
+        guides: guides.map((r) =>
+          briefOf({
+            createdAt: r.created_at,
+            writer: r.writer,
+            ms: r.ms,
+            usage: r.usage ?? null,
+            checks: r.checks,
+            answers: r.profiles.answers,
+          }),
+        ),
+        events: events.map((e) => ({ guideId: e.guide_id, type: e.type })),
+      };
     },
 
     async listEvents(guideId) {

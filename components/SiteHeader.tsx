@@ -54,9 +54,12 @@ export function SiteHeader() {
   const path = usePathname();
   const home = path === "/";
   const inQuiz = path.startsWith("/quiz");
+  const inCeo = path === "/ceo" || path.startsWith("/ceo/");
   useEffect(() => {
-    document.documentElement.dataset.page = inQuiz ? "quiz" : home ? "home" : "page";
-  }, [home, inQuiz]);
+    document.documentElement.dataset.page = inCeo ? "ceo" : inQuiz ? "quiz" : home ? "home" : "page";
+  }, [home, inQuiz, inCeo]);
+  // The dashboard has its own frame: the pages down the left, no site header or footer.
+  if (inCeo) return null;
   // The quiz draws its own slim bar (wordmark, progress, count), so nothing else is on screen.
   if (inQuiz) return null;
   return <HeaderBar home={home} inQuiz={inQuiz} />;

@@ -101,7 +101,7 @@ A second work sample on the same brand: the daily profit and loss and a CEO view
 | Today | Did we make money yesterday? | What yesterday kept after ads, what changed against the 7-day average, the month against its target |
 | Profit and loss | Where did every dollar go? | What each day or week kept (stacked bars, best and lowest marked), the average day of the week, the statement beside the period before, where each $100 went, and the days or weeks as a table |
 | Growth | What does a new customer cost? | What a new customer cost each day or week (cheapest and costliest marked), cost by paid channel, sales per ad dollar, cost of a new customer against the first order, the channels and the days or weeks as tables |
-| Subscribers | Are people staying? | Active plans, plan revenue, cancellations, failed payments won back, how long each month's subscribers stay |
+| Subscribers | Are people staying? | Plans started and ended each day or week (best and lowest marked, a dot for what each added), which plan grew, active plans, why they cancel, how long each month's subscribers stay, the days or weeks as a table |
 | Products | What sells, and what does it earn? | Sales, units and margin for each product |
 | Quiz | Is the quiz turning visitors into customers? | The path from a visit to a plan, and live figures from this demo's database |
 

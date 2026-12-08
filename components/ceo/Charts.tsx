@@ -344,6 +344,8 @@ export function StackChart({
   best,
   legend = true,
   tip,
+  dots,
+  dotName,
 }: {
   points: StackPoint[];
   names: string[]; // the parts, bottom first; the bottom part sits on the baseline
@@ -356,6 +358,8 @@ export function StackChart({
   best?: number; // the bar whose bottom part takes the accent
   legend?: boolean; // one part needs no legend: the title names it
   tip?: (i: number) => [string, string][]; // the hover lines, when the parts are not the story
+  dots?: number[]; // a dot on each bar at this value, such as the net of up and down
+  dotName?: string; // what the marks are, for the legend
 }) {
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
@@ -366,6 +370,7 @@ export function StackChart({
   const h = height - pad.top - pad.bottom;
 
   const sums = points.map((p) => p.parts.reduce((s, v) => s + v, 0));
+  const tops = points.map((p) => p.parts.reduce((s, v) => s + Math.max(0, v), 0));
   const scale = useMemo(() => {
     const up = points.map((p) => p.parts.reduce((s, v) => s + Math.max(0, v), 0));
     const down = points.map((p) => p.parts.reduce((s, v) => s + Math.min(0, v), 0));
@@ -403,6 +408,7 @@ export function StackChart({
               {name}
             </span>
           ))}
+          {dots && dotName ? <span data-k="dot">{dotName}</span> : null}
         </figcaption>
       ) : null}
       <div
@@ -462,6 +468,11 @@ export function StackChart({
                 </g>
               );
             })}
+            {dots
+              ? dots.map((v, i) => (
+                  <circle key={points[i]?.key ?? i} className="cx-net" cx={x(i)} cy={y(v)} r={Math.max(2.5, Math.min(4.5, barW / 3))} />
+                ))
+              : null}
             {average !== undefined ? (
               <g>
                 <line className="cx-avg" x1={pad.left} x2={width - pad.right} y1={y(average)} y2={y(average)} />
@@ -475,7 +486,7 @@ export function StackChart({
             ) : null}
             {pills.map((m) => (
               <g key={m.text} className="cx-pill" data-tone={m.tone}>
-                <line x1={x(m.i)} x2={x(m.i)} y1={pad.top - 10} y2={Math.min(y(sums[m.i]), y(0)) - 4} />
+                <line x1={x(m.i)} x2={x(m.i)} y1={pad.top - 10} y2={y(tops[m.i]) - 4} />
                 <rect x={m.cx - m.pw / 2} y={pad.top - 34} width={m.pw} height={24} rx={12} />
                 <text x={m.cx} y={pad.top - 18} textAnchor="middle">
                   {m.text}

@@ -736,6 +736,20 @@ html[data-page="ceo"] .site-footer {
   filter: drop-shadow(0 0 1.5px var(--white));
 }
 
+/* The net of a bar that goes both ways: an ink dot with a white ring. */
+.cx-net {
+  fill: var(--ink);
+  stroke: var(--white);
+  stroke-width: 1.5;
+}
+
+.cx-legend--box span[data-k="dot"]::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
 .cx-tick--ink {
   fill: var(--ink);
 }

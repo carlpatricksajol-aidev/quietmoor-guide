@@ -13,6 +13,8 @@ html[data-page="ceo"] .site-footer {
   --cx-bad: #b3261e;
   --cx-data: var(--blue);
   --cx-soft: #9db9df;
+  --cx-s1: #5f8fd6; /* lighter steps of the data blue, for the parts of a stacked bar */
+  --cx-s2: #bccfe9;
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100dvh;
@@ -695,6 +697,180 @@ html[data-page="ceo"] .site-footer {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---- Stacked bars ----
+   What was kept sits on the baseline in the data blue, so every bar's can be compared; what
+   the sales paid for stacks above it in lighter steps of the same blue. The best bar's kept
+   part is lime. A dashed line marks the average kept. */
+
+.cx-stack {
+  transition: fill var(--fast) var(--ease);
+}
+
+.cx-stack[data-s="0"] {
+  fill: var(--cx-data);
+}
+
+.cx-stack[data-s="1"] {
+  fill: var(--cx-s1);
+}
+
+.cx-stack[data-s="2"] {
+  fill: var(--cx-s2);
+}
+
+.cx-stack[data-best] {
+  fill: var(--lime);
+  stroke: rgba(4, 33, 74, 0.45);
+  stroke-width: 1;
+}
+
+.cx-hoverband {
+  fill: var(--tint-2);
+  opacity: 0.7;
+}
+
+.cx-avg {
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+  filter: drop-shadow(0 0 1.5px var(--white));
+}
+
+.cx-tick--ink {
+  fill: var(--ink);
+}
+
+.cx-pill line {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.cx-pill rect {
+  fill: var(--white);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.cx-pill[data-tone="best"] rect {
+  fill: var(--lime);
+  stroke: rgba(4, 33, 74, 0.35);
+}
+
+.cx-pill text {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  fill: var(--ink);
+}
+
+.cx-legend--box {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.cx-legend--box span::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.cx-legend--box span[data-k="0"]::before {
+  background: var(--cx-data);
+}
+
+.cx-legend--box span[data-k="1"]::before {
+  background: var(--cx-s1);
+}
+
+.cx-legend--box span[data-k="2"]::before {
+  background: var(--cx-s2);
+}
+
+.cx-tip .cx-tip__name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.cx-tip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+.cx-tip i[data-k="0"] {
+  background: var(--cx-data);
+}
+
+.cx-tip i[data-k="1"] {
+  background: var(--cx-s1);
+}
+
+.cx-tip i[data-k="2"] {
+  background: var(--cx-s2);
+}
+
+/* Best, lowest and average, under the chart. */
+.cx-best {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.cx-best dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cx-best div[data-best] dt::before,
+.cx-best div[data-low] dt::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 1px rgba(4, 33, 74, 0.35);
+}
+
+.cx-best div[data-low] dt::before {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.cx-best dd b {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.cx-best dd span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.cx-seg--small {
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.cx-seg--small button {
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
 /* ---- A ranked list with thin bars ---- */
 
 .cx-rows {
@@ -1206,6 +1382,10 @@ td.cx-table__bar i {
 @media (max-width: 520px) {
   .cx-tiles,
   .cx-products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx-best {
     grid-template-columns: minmax(0, 1fr);
   }
 

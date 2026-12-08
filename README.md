@@ -99,7 +99,7 @@ A second work sample on the same brand: the daily profit and loss and a CEO view
 | Page | Question | What is on it |
 |---|---|---|
 | Today | Did we make money yesterday? | What yesterday kept after ads, what changed against the 7-day average, the month against its target |
-| Profit and loss | Where did every dollar go? | The statement beside the period before, where each $100 went, day by day |
+| Profit and loss | Where did every dollar go? | What each day or week kept (stacked bars, best and lowest marked), the average day of the week, the statement beside the period before, where each $100 went, and the days or weeks as a table |
 | Growth | What does a new customer cost? | Sales per ad dollar, cost of a new customer against the first order, by channel |
 | Subscribers | Are people staying? | Active plans, plan revenue, cancellations, failed payments won back, how long each month's subscribers stay |
 | Products | What sells, and what does it earn? | Sales, units and margin for each product |

@@ -4,49 +4,11 @@
 // the statement for the period beside the one before, where each $100 of sales went, and the
 // same days or weeks as a table.
 import { useState } from "react";
-import { Card, Rows, StackChart, type Mark } from "@/components/ceo/Charts";
+import { Card, Rows, StackChart, Standouts, Switch, type Mark } from "@/components/ceo/Charts";
 import { useCeo } from "@/components/ceo/Shell";
-import { dayLong, dayShort, fmt } from "@/lib/ceo/format";
-import { afterAdsOf, change, marginOf, periods, spendOf, STATEMENT, total } from "@/lib/ceo/pnl";
+import { fmt } from "@/lib/ceo/format";
+import { afterAdsOf, change, extremes, groupsOf, periods, STATEMENT, total, type By } from "@/lib/ceo/pnl";
 import type { Day } from "@/lib/ceo/sample";
-
-type By = "day" | "week";
-
-// One bar: a day, or seven days in a row. Net sales split into what it paid for and what it kept.
-type Slice = { key: string; tick: string; title: string; net: number; costs: number; ads: number; kept: number };
-
-/** The days of the period, or whole weeks of seven days ending yesterday (at least four). */
-function slicesOf(days: Day[], by: By, period: number): Slice[] {
-  if (by === "day") {
-    return days.slice(-period).map((d) => ({
-      key: d.date,
-      tick: dayShort(d.date),
-      title: dayLong(d.date),
-      net: d.net,
-      costs: d.net - marginOf(d),
-      ads: spendOf(d),
-      kept: afterAdsOf(d),
-    }));
-  }
-  const weeks = Math.min(Math.floor(days.length / 7), Math.max(4, Math.floor(period / 7)));
-  const out: Slice[] = [];
-  for (let k = weeks - 1; k >= 0; k--) {
-    const block = days.slice(days.length - (k + 1) * 7, days.length - k * 7);
-    const t = total(block);
-    const first = block[0].date;
-    const last = block[block.length - 1].date;
-    out.push({
-      key: first,
-      tick: dayShort(first),
-      title: `${dayShort(first)} to ${dayShort(last)}`,
-      net: t.net,
-      costs: t.net - t.margin,
-      ads: t.spend,
-      kept: t.afterAds,
-    });
-  }
-  return out;
-}
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -74,14 +36,13 @@ export default function PnlPage() {
   const per100 = (n: number) => (n / t.net) * 100;
   const dollars = (n: number) => `$${per100(n).toFixed(2)}`;
 
-  const slices = slicesOf(days, by, period);
-  let hi = 0;
-  let lo = 0;
-  slices.forEach((s, i) => {
-    if (s.kept > slices[hi].kept) hi = i;
-    if (s.kept < slices[lo].kept) lo = i;
+  // One bar a day or a week: net sales split into what it paid for and what it kept.
+  const slices = groupsOf(days, by, period).map((g) => {
+    const x = total(g.days);
+    return { ...g, net: x.net, costs: x.net - x.margin, ads: x.spend, kept: x.afterAds };
   });
-  const unit = by === "day" ? "day" : "week";
+  const { hi, lo } = extremes(slices.map((s) => s.kept));
+  const unit = by;
   const keptAll = slices.reduce((s, x) => s + x.kept, 0);
   const netAll = slices.reduce((s, x) => s + x.net, 0);
   const marks: Mark[] =
@@ -91,10 +52,7 @@ export default function PnlPage() {
           { i: lo, text: `Lowest ${unit}`, tone: "low" },
         ]
       : [];
-  const summary = [
-    { label: `Best ${unit}`, s: slices[hi], best: true },
-    { label: `Lowest ${unit}`, s: slices[lo], best: false },
-  ];
+  const line = (s: (typeof slices)[number]) => `${fmt("usd", s.kept)} kept, ${fmt("pct1", s.kept / s.net)} of sales`;
 
   const weekdays = weekdaysOf(now);
   const top = weekdays[0];
@@ -111,13 +69,15 @@ export default function PnlPage() {
               : `The last ${slices.length} weeks of seven days, the newest ending yesterday. Each bar is a week's net sales.`
           }
           aside={
-            <div className="cx-seg cx-seg--small" role="group" aria-label="Show each">
-              {(["day", "week"] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={by === v} onClick={() => setBy(v)}>
-                  {v === "day" ? "Days" : "Weeks"}
-                </button>
-              ))}
-            </div>
+            <Switch
+              label="Show each"
+              value={by}
+              onChange={setBy}
+              options={[
+                { v: "day", name: "Days" },
+                { v: "week", name: "Weeks" },
+              ]}
+            />
           }
         >
           <StackChart
@@ -131,26 +91,17 @@ export default function PnlPage() {
             average={keptAll / slices.length}
             height={420}
           />
-          <dl className="cx-best">
-            {summary.map(({ label, s, best }) => (
-              <div key={label} data-best={best || undefined} data-low={!best || undefined}>
-                <dt>{label}</dt>
-                <dd>
-                  <b>{s.title}</b>
-                  <span>
-                    {fmt("usd", s.kept)} kept, {fmt("pct1", s.kept / s.net)} of sales
-                  </span>
-                </dd>
-              </div>
-            ))}
-            <div>
-              <dt>Average {unit}</dt>
-              <dd>
-                <b>{fmt("usd", keptAll / slices.length)} kept</b>
-                <span>{fmt("pct1", keptAll / netAll)} of sales</span>
-              </dd>
-            </div>
-          </dl>
+          <Standouts
+            items={[
+              { label: `Best ${unit}`, title: slices[hi].title, line: line(slices[hi]), tone: "best" },
+              { label: `Lowest ${unit}`, title: slices[lo].title, line: line(slices[lo]), tone: "low" },
+              {
+                label: `Average ${unit}`,
+                title: `${fmt("usd", keptAll / slices.length)} kept`,
+                line: `${fmt("pct1", keptAll / netAll)} of sales`,
+              },
+            ]}
+          />
         </Card>
         <Card
           title="By day of the week"

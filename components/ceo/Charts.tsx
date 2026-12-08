@@ -76,6 +76,50 @@ export function Card({
   );
 }
 
+// ---- A small switch, like the period one ----
+
+export function Switch<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { v: T; name: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="cx-seg cx-seg--small" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.v} type="button" aria-pressed={o.v === value} onClick={() => onChange(o.v)}>
+          {o.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ---- Best, worst and average, under a chart ----
+
+export type Standout = { label: string; title: string; line: string; tone?: "best" | "low" };
+
+export function Standouts({ items }: { items: Standout[] }) {
+  return (
+    <dl className="cx-best">
+      {items.map((it) => (
+        <div key={it.label} data-best={it.tone === "best" || undefined} data-low={it.tone === "low" || undefined}>
+          <dt>{it.label}</dt>
+          <dd>
+            <b>{it.title}</b>
+            <span>{it.line}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 // ---- A ranked list with thin bars ----
 
 export type Row = { name: string; value: number; show: string; sub?: string; kept?: boolean };
@@ -298,6 +342,8 @@ export function StackChart({
   marks = [],
   average,
   best,
+  legend = true,
+  tip,
 }: {
   points: StackPoint[];
   names: string[]; // the parts, bottom first; the bottom part sits on the baseline
@@ -308,6 +354,8 @@ export function StackChart({
   marks?: Mark[]; // named bars, labelled above the plot
   average?: number; // a dashed line at this value of the bottom part
   best?: number; // the bar whose bottom part takes the accent
+  legend?: boolean; // one part needs no legend: the title names it
+  tip?: (i: number) => [string, string][]; // the hover lines, when the parts are not the story
 }) {
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
@@ -348,13 +396,15 @@ export function StackChart({
 
   return (
     <figure className="cx-chart">
-      <figcaption className="cx-legend cx-legend--box">
-        {names.map((name, j) => (
-          <span key={name} data-k={j}>
-            {name}
-          </span>
-        ))}
-      </figcaption>
+      {legend ? (
+        <figcaption className="cx-legend cx-legend--box">
+          {names.map((name, j) => (
+            <span key={name} data-k={j}>
+              {name}
+            </span>
+          ))}
+        </figcaption>
+      ) : null}
       <div
         ref={box}
         className="cx-chart__box"
@@ -437,10 +487,19 @@ export function StackChart({
         {hover && at !== null ? (
           <div className="cx-tip" style={{ left: Math.min(Math.max(x(at), 120), Math.max(120, width - 120)) }}>
             <b>{hover.title}</b>
-            <span>
-              {totalName} <em>{fmt(format, sums[at])}</em>
-            </span>
-            {[...names.keys()].reverse().map((j) => (
+            {tip
+              ? tip(at).map(([name, value]) => (
+                  <span key={name}>
+                    {name} <em>{value}</em>
+                  </span>
+                ))
+              : null}
+            {tip ? null : (
+              <span>
+                {totalName} <em>{fmt(format, sums[at])}</em>
+              </span>
+            )}
+            {(tip ? [] : [...names.keys()].reverse()).map((j) => (
               <span key={j}>
                 <span className="cx-tip__name">
                   <i data-k={j} aria-hidden="true" />

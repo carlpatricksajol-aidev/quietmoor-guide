@@ -2,6 +2,7 @@
 // Nothing here knows the rows are a sample: give it real rows and the same pages hold.
 import { PLANS } from "@/lib/plans";
 import { CHANNEL_NAME, CHANNELS, PAID, type Channel, type Day } from "./sample";
+import { dayLong, dayShort } from "./format";
 
 export type Totals = {
   days: number;
@@ -101,6 +102,39 @@ export const STATEMENT: Line[] = [
   { key: "fixed", name: "Team, software, rent", kind: "out" },
   { key: "profit", name: "Operating profit", kind: "sum" },
 ];
+
+// ---- Days or weeks ----
+
+export type By = "day" | "week";
+export type Group = { key: string; tick: string; title: string; days: Day[] };
+
+/** The last `period` days one by one, or whole weeks of seven days ending yesterday (at least
+ *  four), so no week is cut short. */
+export function groupsOf(days: Day[], by: By, period: number): Group[] {
+  if (by === "day") {
+    return days.slice(-period).map((d) => ({ key: d.date, tick: dayShort(d.date), title: dayLong(d.date), days: [d] }));
+  }
+  const weeks = Math.min(Math.floor(days.length / 7), Math.max(4, Math.floor(period / 7)));
+  const out: Group[] = [];
+  for (let k = weeks - 1; k >= 0; k--) {
+    const block = days.slice(days.length - (k + 1) * 7, days.length - k * 7);
+    const first = block[0].date;
+    const last = block[block.length - 1].date;
+    out.push({ key: first, tick: dayShort(first), title: `${dayShort(first)} to ${dayShort(last)}`, days: block });
+  }
+  return out;
+}
+
+/** Where the largest and the smallest value sit. */
+export function extremes(values: number[]): { hi: number; lo: number } {
+  let hi = 0;
+  let lo = 0;
+  values.forEach((v, i) => {
+    if (v > values[hi]) hi = i;
+    if (v < values[lo]) lo = i;
+  });
+  return { hi, lo };
+}
 
 export type ChannelRow = {
   id: Channel;

@@ -71,10 +71,10 @@ export const STEPS: Step[] = [
     title: "What does your day look like",
     help: "Your plan uses these clock times, so use a normal weekday",
   },
-  { key: "obstacles", title: "What keeps you up", help: "Pick all that apply" },
-  { key: "tried", title: "What have you already tried", help: "Pick all that apply" },
+  { key: "obstacles", title: "What keeps you up", help: "Pick all that fit" },
+  { key: "tried", title: "What have you already tried", help: "Pick all that fit" },
   { key: "caffeine", title: "When is your last coffee, tea or energy drink" },
-  { key: "diet", title: "Anything you do not eat or drink", help: "Pick all that apply" },
+  { key: "diet", title: "Anything you do not eat or drink", help: "Pick all that fit" },
   {
     key: "why_bought",
     title: `Why did you buy Evening Blend`,

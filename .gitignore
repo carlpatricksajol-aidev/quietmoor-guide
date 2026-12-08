@@ -50,3 +50,6 @@ next-env.d.ts
 
 # full-size image sources (the site uses the WebP copies in public/brand)
 /brand-src/
+
+# design reference boards (working files)
+/refs/

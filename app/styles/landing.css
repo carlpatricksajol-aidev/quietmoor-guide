@@ -1,0 +1,2166 @@
+/* The landing page. One job: get a visitor into the quiz and show what comes out of it.
+   Order: the question, how it works, what you get, a step for each problem, the range,
+   the plans, the measured numbers, questions, one last way in. */
+
+/* ---- Floating pieces: shared by the hero, the collage, the range and the closing band ----
+   One float loop for everything. Each piece sets its own travel (--fy, --fx), tilt (--fr),
+   length (--fd) and offset (--fdelay), so no two move together. Transforms only.
+   Three nested boxes keep three movements off one transform: .orb is placed and shifts
+   against the pointer, .orb__in arrives on load, .float floats. */
+
+@keyframes float {
+  from {
+    transform: translate3d(0, calc(var(--fy, 8px) * -0.5), 0) rotate(calc(var(--fr, 1deg) * -1));
+  }
+  to {
+    transform: translate3d(var(--fx, 0px), calc(var(--fy, 8px) * 0.5), 0) rotate(var(--fr, 1deg));
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes disc {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+.float {
+  display: block;
+  animation: float var(--fd, 8s) ease-in-out var(--fdelay, 0s) infinite alternate;
+}
+
+/* Off screen, the loops stop (components/FloatField.tsx). */
+[data-paused] .float {
+  animation-play-state: paused;
+}
+
+.orb {
+  position: absolute;
+  z-index: 3;
+  transform: translate3d(
+      calc(var(--px, 0) * var(--depth, 8) * -1px),
+      calc(var(--py, 0) * var(--depth, 8) * -1px),
+      0
+    )
+    rotate(var(--tilt, 0deg));
+  transition: transform 500ms var(--ease);
+}
+
+.orb__in {
+  display: block;
+  animation: arrive 520ms var(--ease) var(--ad, 0ms) both;
+}
+
+/* The small white pieces: an answer, a plan line, a night count, a fact. */
+.chiplet {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 14px;
+  font-size: 15.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(4, 33, 74, 0.16);
+}
+
+.chiplet svg {
+  flex: none;
+}
+
+.chiplet--answer {
+  font-family: var(--display);
+  font-size: 17px;
+}
+
+.chiplet--answer svg {
+  color: var(--blue);
+}
+
+.chiplet--plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px;
+  column-gap: 14px;
+  row-gap: 2px;
+  align-items: center;
+  width: max-content;
+  max-width: 236px;
+  padding: 12px 14px 12px 16px;
+  white-space: normal;
+  font-weight: 500;
+}
+
+.chiplet--plan .mono {
+  grid-column: 1;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.chiplet--plan .limetick {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.chiplet--night {
+  gap: 12px;
+  font-size: 14px;
+}
+
+.chiplet.mono {
+  font-size: 14px;
+}
+
+.limetick {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.moondot {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: 0 10px 26px rgba(4, 33, 74, 0.16);
+}
+
+.ring__track,
+.ring__on {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ring__track {
+  stroke: var(--tint);
+}
+
+.ring__on {
+  stroke: var(--blue);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+/* The round arrow buttons of both carousels. */
+.roundbtn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.roundbtn:hover {
+  background: var(--card);
+  border-color: var(--ink);
+}
+
+.roundbtn:active {
+  transform: scale(0.96);
+}
+
+/* ---- 1. Hero: the question, one product, one way in ---- */
+
+.hero {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - 110px);
+  overflow: clip;
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 56px);
+  align-items: center;
+  padding-block: clamp(36px, 4.5vw, 64px) clamp(44px, 5vw, 76px);
+}
+
+.hero__text {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.hero .label {
+  color: var(--fg);
+  opacity: 0.72;
+}
+
+.hero .h-hero {
+  font-size: clamp(44px, 5.6vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  max-width: 11ch;
+}
+
+.hero__lede {
+  font-size: clamp(18px, 1.5vw, 21px);
+  color: var(--fg-2);
+  max-width: 34ch;
+}
+
+.hero__text .btn {
+  min-height: 64px;
+  margin-top: 8px;
+  padding-inline: 36px;
+  font-size: 21px;
+}
+
+.hero__quiet {
+  font-size: 15.5px;
+  color: var(--fg-2);
+}
+
+.hero__text > * {
+  animation: rise 520ms var(--ease) both;
+}
+
+.hero__text > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.hero__text > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.hero__text > :nth-child(4) {
+  animation-delay: 190ms;
+}
+
+.hero__text > :nth-child(5) {
+  animation-delay: 240ms;
+}
+
+/* The stage: the tin, its first word huge behind it, and the pieces around it. */
+.orbit {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(100%, 680px);
+  aspect-ratio: 1 / 0.9;
+  margin-inline: auto;
+}
+
+.orbit::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+.orbit__tin {
+  grid-area: 1 / 1;
+}
+
+.orbit__ghost {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 56%;
+  transform: translate(-50%, -58%);
+  font-family: var(--display);
+  font-size: clamp(96px, 13.5vw, 236px);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  user-select: none;
+}
+
+.orbit__tin {
+  position: relative;
+  z-index: 2;
+  width: auto;
+  max-width: none;
+  height: 96%;
+  animation: rise 680ms var(--ease) 140ms both;
+}
+
+.orbit__shadow {
+  position: absolute;
+  z-index: 1;
+  left: 34%;
+  right: 34%;
+  bottom: 7.5%;
+  height: 6%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.42);
+  filter: blur(16px);
+}
+
+.orb--a1 {
+  left: 1%;
+  top: 12%;
+  --tilt: -6deg;
+  --depth: 10;
+  --ad: 240ms;
+  --fd: 7s;
+  --fy: 8px;
+}
+
+.orb--a2 {
+  left: -5%;
+  top: 43%;
+  --tilt: 4deg;
+  --depth: 14;
+  --ad: 320ms;
+  --fd: 9s;
+  --fy: 10px;
+  --fdelay: -3s;
+}
+
+.orb--a3 {
+  left: 0%;
+  top: 72%;
+  --tilt: -4deg;
+  --depth: 8;
+  --ad: 400ms;
+  --fd: 8s;
+  --fy: 7px;
+  --fdelay: -5s;
+}
+
+.orb--a4 {
+  right: -1%;
+  top: 74%;
+  --tilt: 7deg;
+  --depth: 9;
+  --ad: 480ms;
+  --fd: 8.5s;
+  --fy: 9px;
+  --fdelay: -2s;
+}
+
+.orb--p1 {
+  right: -4%;
+  top: 14%;
+  --tilt: -5deg;
+  --depth: 12;
+  --ad: 600ms;
+  --fd: 10s;
+  --fy: 10px;
+  --fdelay: -4s;
+}
+
+.orb--p2 {
+  right: -6%;
+  top: 47%;
+  --tilt: 2deg;
+  --depth: 16;
+  --ad: 680ms;
+  --fd: 7.5s;
+  --fy: 8px;
+  --fdelay: -1s;
+}
+
+.orb--moon {
+  left: 58%;
+  top: -2%;
+  --depth: 18;
+  --ad: 520ms;
+  --fd: 6s;
+  --fy: 6px;
+  --fr: 3deg;
+}
+
+/* ---- 2. How the quiz works ---- */
+
+.section--how {
+  padding-block: clamp(56px, 7vw, 96px);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.stepcard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: 16px;
+  row-gap: 6px;
+  align-items: start;
+  padding: 26px 28px 22px 24px;
+  background: var(--card);
+  border-radius: var(--r-card);
+}
+
+.stepcard__n {
+  grid-row: 1 / span 2;
+  font-family: var(--display);
+  font-size: 52px;
+  font-weight: 300;
+  line-height: 0.9;
+}
+
+.stepcard p {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 16.5px;
+}
+
+.stepcard__art {
+  grid-column: 1 / -1;
+  width: min(100%, 210px);
+  margin: 10px auto 0;
+}
+
+.stepcard__art svg {
+  width: 100%;
+}
+
+.art-sheet {
+  fill: var(--white);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.art-fill {
+  fill: var(--blue);
+}
+
+.art-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.art-tick {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-time {
+  font-family: var(--mono);
+  font-size: 13px;
+  fill: var(--ink);
+}
+
+.art-track {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 6;
+}
+
+.art-ring {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+/* The time column of a plan sheet (the test page uses it too). */
+.sheet__time {
+  font-size: 15px;
+  padding-top: 2px;
+  white-space: nowrap;
+}
+
+/* ---- 3. See what you get: pick a problem, see the plan it leads to ----
+   One tinted panel in the hero's language: a phone in front of the blue disc, the problems
+   as a list at its left under a speech bubble, the match at its right. The four customers'
+   pieces sit stacked in the same cells (.swap), so nothing changes size when one is picked. */
+
+/* The section is a whole screen of its own: the tint runs edge to edge and the content sits
+   in the middle of the viewport (Carl, 6 Dec: "whole screen/section rather than mid section"). */
+.seescreen {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - 64px); /* a full screen under the sticky nav */
+  padding-block: clamp(36px, 4.5vw, 64px);
+  overflow: hidden; /* the disc runs past the stage on small screens */
+}
+
+.seescreen > .wrap {
+  min-width: 0;
+}
+
+.seepanel {
+  padding: 0;
+}
+
+.seepanel .section__head--center {
+  gap: 12px;
+  margin-bottom: clamp(26px, 3.4vw, 48px);
+}
+
+.see {
+  display: grid;
+  gap: clamp(22px, 2.6vw, 34px);
+}
+
+.see__grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 320px) minmax(300px, 1fr) minmax(230px, 350px);
+  gap: clamp(16px, 2.6vw, 44px);
+  align-items: center;
+}
+
+/* One of four stacked pieces. The chosen one is in place; the rest wait to one side. */
+.swap {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(calc(var(--from, 1) * 18px));
+  transition:
+    opacity 350ms var(--ease),
+    transform 350ms var(--ease),
+    visibility 0s linear 350ms;
+}
+
+[data-dir="-1"] .swap {
+  --from: -1;
+}
+
+.swap[data-was] {
+  transform: translateX(calc(var(--from, 1) * -18px));
+}
+
+.swap[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* Left: the customer's own sentence, then the list of problems (the tabs). */
+.see__pick {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+
+.see__bubbles {
+  order: -1;
+  display: grid;
+}
+
+.bubble {
+  position: relative;
+  align-self: end;
+  display: grid;
+  gap: 10px;
+  padding: 20px 22px;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 22px;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 34px;
+  top: calc(100% - 1px);
+  width: 26px;
+  height: 18px;
+  background: var(--white);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.bubble blockquote {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: 300;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.bubble figcaption {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.see__tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.see__tab {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 10px;
+  gap: 16px;
+  align-items: center;
+  min-height: 62px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.see__tab svg {
+  color: var(--blue);
+}
+
+.see__tab:hover {
+  background: var(--card);
+}
+
+.see__tab:active {
+  transform: scale(0.985);
+}
+
+.see__tab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.see__tab[aria-selected="true"] svg {
+  color: var(--white);
+}
+
+.see__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.see__tab[aria-selected="true"] .see__dot {
+  opacity: 1;
+}
+
+/* Centre: the phone in front of the disc. */
+.see__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.see__disc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* It reaches into the gaps beside the stage, and stops short of the words in the next column. */
+  width: min(calc(100% + 2 * clamp(16px, 2.6vw, 44px) - 12px), 560px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--blue);
+  transform: translate(-50%, -50%);
+}
+
+.phone {
+  --frame: #061a36; /* the phone's body: a shade darker than the ink */
+  position: relative;
+  z-index: 2;
+  width: 300px;
+  padding: 9px;
+  border-radius: 46px;
+  background: var(--frame);
+  box-shadow: 0 26px 48px rgba(4, 33, 74, 0.3);
+}
+
+.phone__notch {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 20px;
+  width: 76px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--frame);
+  transform: translateX(-50%);
+}
+
+.phone__screen {
+  display: grid;
+  min-height: 596px;
+  border-radius: 37px;
+  background: var(--white);
+  color: var(--ink);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+/* A small copy of the guide screen. Nothing in it is set under 11px. */
+.pscreen {
+  display: flex;
+  flex-direction: column;
+  padding: 54px 16px 18px;
+}
+
+.pscreen__brand {
+  text-align: center;
+  font-family: var(--display);
+  font-size: 14px;
+}
+
+.pscreen__title {
+  margin-top: 8px;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.pscreen__nights {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 14px;
+}
+
+.pscreen__nights li {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.pscreen__nights li[data-on] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.pscreen__rows {
+  margin-top: 10px;
+}
+
+.pscreen__rows li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 24px;
+  gap: 10px;
+  align-items: center;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pscreen__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--white);
+}
+
+.pscreen__step {
+  display: grid;
+  gap: 2px;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.pscreen__step .mono {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.pscreen__check {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.pscreen__check[data-done] {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.pscreen__ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 74px;
+  height: 74px;
+  margin: auto auto 0;
+  font-size: 11.5px;
+}
+
+.pscreen__rows + .pscreen__ring {
+  margin-top: auto;
+}
+
+.pscreen__ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pscreen__ring .ring__track,
+.pscreen__ring .ring__on {
+  stroke-width: 2.5;
+}
+
+.pscreen__ring .ring__track {
+  stroke: var(--tint-2);
+}
+
+.pscreen__ring .ring__on {
+  stroke: var(--blue);
+}
+
+.pscreen__ring span {
+  position: relative;
+}
+
+/* The two floating pieces hang off the phone's edges. */
+.see__pieces {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 0;
+  width: 300px;
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.see__orb--night {
+  right: calc(100% - 30px);
+  top: 4%;
+  --tilt: -9deg;
+  --fd: 8s;
+  --fy: 8px;
+}
+
+.see__orb--time {
+  left: calc(100% - 36px);
+  bottom: 5%;
+  --tilt: -7deg;
+  --fd: 9.5s;
+  --fy: 9px;
+  --fdelay: -4s;
+}
+
+/* Right: the match. The products stand on one shelf with no circles behind them. */
+.see__match {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.see__match .label {
+  color: var(--ink);
+}
+
+.see__matches {
+  display: grid;
+}
+
+.match {
+  display: grid;
+  gap: 20px;
+  align-content: end;
+}
+
+.match__shelf {
+  --unit: clamp(118px, 11vw, 168px);
+  display: flex;
+  align-items: flex-end;
+  margin-left: calc(var(--unit) * -0.22);
+  padding-top: calc(var(--unit) * 0.2);
+}
+
+.match__shelf li + li {
+  margin-left: calc(var(--unit) * -0.05);
+}
+
+/* The names stay inside the column, on the tint, where they read. */
+.match__names {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.match__plan {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(19px, 1.6vw, 23px);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.match__plan .mono {
+  font-size: 15px;
+}
+
+.match__plan--note {
+  font-family: var(--text);
+  font-size: 15px;
+}
+
+.see__match .btn {
+  width: 100%;
+}
+
+.see__note {
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ---- 4. Whatever keeps you up: a collage and six cards ---- */
+
+.foryou__title {
+  max-width: 17ch;
+  margin-bottom: clamp(28px, 4vw, 56px);
+}
+
+.foryou {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: clamp(28px, 4.5vw, 80px);
+  align-items: center;
+}
+
+/* Three photographs at three sizes, overlapping. Never a grid. */
+.collage {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1 / 1;
+}
+
+.collage img {
+  position: absolute;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+.collage__a {
+  z-index: 1;
+  left: 0;
+  top: 5%;
+  width: 46%;
+  aspect-ratio: 4 / 4.6;
+  object-position: 40% 20%;
+}
+
+.collage__b {
+  z-index: 2;
+  right: 0;
+  top: 14%;
+  width: 42%;
+  aspect-ratio: 4 / 4.4;
+  object-position: 55% 15%;
+}
+
+.collage__c {
+  z-index: 3;
+  left: 20%;
+  bottom: 0;
+  width: 58%;
+  aspect-ratio: 1 / 0.86;
+  object-position: 30% 18%;
+  box-shadow: 0 0 0 6px var(--tint);
+}
+
+.collage__chips {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.orb--c1 {
+  right: -2%;
+  top: -3%;
+  --tilt: 3deg;
+  --ad: 0ms;
+  --fd: 9s;
+  --fy: 8px;
+}
+
+.orb--c2 {
+  left: -2%;
+  bottom: 12%;
+  --tilt: -4deg;
+  --ad: 0ms;
+  --fd: 7s;
+  --fy: 7px;
+  --fdelay: -3s;
+}
+
+.foryou__side {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+}
+
+.problems {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.problem {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 18px 20px;
+  background: var(--card); /* the section is white now that the one above it is the tinted screen */
+  border-radius: var(--r-card);
+  transition: transform var(--base) var(--ease);
+}
+
+.problem:hover {
+  transform: translateY(-2px);
+}
+
+.problem__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--white);
+}
+
+.problem__text {
+  display: grid;
+  gap: 2px;
+  font-size: 15.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.problem__text b {
+  font-family: var(--display);
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+/* ---- 5. The range: one product per slide, edge to edge ---- */
+
+.section--range {
+  padding-bottom: clamp(56px, 7vw, 104px);
+  overflow: clip;
+}
+
+.rangec__stage {
+  position: relative;
+  display: grid;
+  min-height: clamp(470px, 42vw, 620px);
+  touch-action: pan-y;
+}
+
+/* The blue field: the left of the screen, with one curved edge. It stays; the slides change. */
+.rangec__field {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  border-radius: 0 999px 999px 0;
+}
+
+.rslide {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: 45% minmax(0, 1fr);
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 350ms var(--ease),
+    visibility 0s linear 350ms;
+}
+
+.rslide[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.rslide__art,
+.rslide__text {
+  transform: translateX(calc(var(--from, 1) * 36px));
+  transition: transform 350ms var(--ease);
+}
+
+[data-dir="-1"] > .rangec__stage > .rslide {
+  --from: -1;
+}
+
+.rslide[data-was] .rslide__art,
+.rslide[data-was] .rslide__text {
+  transform: translateX(calc(var(--from, 1) * -36px));
+}
+
+.rslide[data-on] .rslide__art,
+.rslide[data-on] .rslide__text {
+  transform: none;
+}
+
+.rslide__art {
+  --unit: clamp(210px, 23vw, 350px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding-right: 6%;
+}
+
+.rslide__art .part__shadow {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.rslide__chips {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.rslide__chips li {
+  position: absolute;
+  transform: rotate(var(--tilt, 0deg));
+  --fd: 8s;
+}
+
+.rslide__chips li:nth-child(1) {
+  left: 9%;
+  top: 16%;
+  --tilt: -7deg;
+}
+
+.rslide__chips li:nth-child(2) {
+  right: 12%;
+  top: 30%;
+  --tilt: 6deg;
+  --fd: 9.5s;
+  --fdelay: -4s;
+}
+
+.rslide__chips li:nth-child(3) {
+  left: 12%;
+  bottom: 14%;
+  --tilt: 4deg;
+  --fd: 7s;
+  --fdelay: -2s;
+}
+
+.rslide__text {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding: 28px calc(var(--gutter) + clamp(170px, 17vw, 260px)) 28px clamp(32px, 5vw, 88px);
+}
+
+.rslide__text .label span {
+  margin-left: 10px;
+}
+
+.rslide__text .h-hero {
+  font-size: clamp(40px, 5vw, 76px);
+}
+
+.rslide__line {
+  max-width: 36ch;
+  font-size: clamp(18px, 1.5vw, 21px);
+}
+
+.rslide__facts {
+  display: grid;
+  gap: 12px;
+  max-width: 46ch;
+}
+
+.rslide__facts li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  font-size: 16.5px;
+  color: var(--muted);
+}
+
+.rslide__facts svg {
+  margin-top: 2px;
+  color: var(--blue);
+}
+
+.rslide__facts b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.rslide__buy {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  margin-top: 6px;
+}
+
+/* The price on one line: bought once, then on a plan, a thin rule between them. */
+.rslide__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 0;
+  font-size: clamp(17px, 1.4vw, 20px);
+}
+
+.rslide__price span + span {
+  margin-left: 20px;
+  padding-left: 20px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.rslide__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+}
+
+.rslide__photo {
+  position: absolute;
+  top: 50%;
+  right: var(--gutter);
+  width: clamp(150px, 15vw, 230px);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--r-card);
+  transform: translateY(-50%);
+}
+
+.rangec__strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: clamp(20px, 2.4vw, 36px);
+}
+
+.rangec__thumbs {
+  display: flex;
+  gap: clamp(6px, 2vw, 36px);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.rthumb {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 4px 8px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 15.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--base) var(--ease);
+}
+
+.rthumb[aria-current="true"] {
+  border-bottom-color: var(--ink);
+}
+
+.rthumb__art {
+  --unit: 52px;
+  display: grid;
+  place-items: end center;
+  width: 76px;
+  height: 76px;
+  padding-bottom: 9px;
+  border-radius: 50%;
+  background: var(--tint-2);
+  transition: background-color var(--base) var(--ease);
+}
+
+.rthumb:hover .rthumb__art,
+.rthumb[aria-current="true"] .rthumb__art {
+  background: var(--tint);
+}
+
+.rangec__arrows {
+  display: flex;
+  gap: 12px;
+  flex: none;
+}
+
+.range__safety {
+  margin-top: 22px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ---- 6. Plans: three cards whose rows line up ---- */
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(8, auto);
+  column-gap: 20px;
+  padding-top: 14px;
+}
+
+.plan {
+  --rule: var(--line-strong);
+  position: relative;
+  display: grid;
+  grid-row: span 8;
+  grid-template-rows: subgrid;
+  padding: 0 clamp(20px, 2.2vw, 32px) clamp(22px, 2.2vw, 32px);
+  background: var(--tint);
+  border-radius: var(--r-panel);
+}
+
+.plan.on-ink {
+  --rule: rgba(255, 255, 255, 0.24);
+  background: var(--ink);
+}
+
+.plan__art {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: clamp(230px, 22vw, 320px);
+}
+
+.plan__art::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: clamp(210px, 20vw, 290px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tint-2);
+  transform: translateX(-50%);
+}
+
+.plan.on-ink .plan__art::before {
+  background: var(--blue);
+}
+
+.plan__shelf {
+  --unit: clamp(128px, 12.5vw, 184px);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 30px;
+}
+
+.plan__art[data-count="2"] .plan__shelf {
+  --unit: clamp(108px, 10.5vw, 152px);
+}
+
+.plan__art[data-count="5"] .plan__shelf {
+  --unit: clamp(58px, 5.6vw, 84px);
+  gap: 5px;
+}
+
+.plan__tag {
+  position: absolute;
+  z-index: 3;
+  top: -14px;
+  left: 50%;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.plan__name {
+  font-family: var(--display);
+  font-size: clamp(28px, 2.7vw, 40px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.plan__best {
+  padding-top: 6px;
+  font-size: 17px;
+  color: var(--fg-2);
+}
+
+.plan__price {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.plan__price b {
+  font-size: clamp(34px, 3.2vw, 46px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.plan__price span {
+  font-size: 17px;
+}
+
+.plan__night {
+  padding-top: 8px;
+  font-size: 14.5px;
+  color: var(--fg-2);
+}
+
+.plan__get {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.plan__gethead {
+  margin-bottom: 10px;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.plan__save {
+  min-height: 1.5em;
+  padding-top: 14px;
+  font-size: 15.5px;
+  font-weight: 500;
+}
+
+.plan .btn {
+  width: 100%;
+  margin-top: 16px;
+  white-space: normal;
+  text-align: center;
+}
+
+.plans__terms {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 16.5px;
+  color: var(--muted);
+}
+
+.plans__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 28px;
+  margin-top: clamp(24px, 3vw, 40px);
+  font-size: 18px;
+  text-align: center;
+}
+
+/* ---- 7. No two plans alike, and 8. Questions ---- */
+
+.alike,
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.alike__figures > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.42fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: baseline;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.alike__figures > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.alike__figures dd {
+  order: -1;
+  font-family: var(--display);
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.alike__figures dt {
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.faq__item {
+  border-top: 1px solid var(--line-strong);
+}
+
+.faq__item:last-child {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 22px;
+  font-family: var(--display);
+  font-size: clamp(19px, 1.7vw, 23px);
+  font-weight: 400;
+  line-height: 1.25;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq__item summary svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: transform var(--base) var(--ease);
+}
+
+.faq__item[open] summary svg {
+  transform: rotate(45deg);
+}
+
+.faq__item p {
+  padding-bottom: 24px;
+  max-width: 62ch;
+  color: var(--muted);
+}
+
+.faq__item p a {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+
+/* Rows open with height and opacity where the browser can animate a details element. */
+.faq__item::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    block-size var(--base) var(--ease),
+    opacity var(--base) var(--ease),
+    content-visibility var(--base) allow-discrete;
+}
+
+.faq__item[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+/* ---- 9. Closing: the words in the middle, the range drifting around them ----
+   Laid out to board D6: one line of headline, a line under it, a very large button, three
+   products stacked at the far left and two at the far right, big and tilted, and three small
+   pieces along the top. Sizes follow the width of the screen so the picture keeps its shape. */
+
+.closing {
+  overflow: clip;
+}
+
+.closing__stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(520px, 38vw, 720px);
+  padding-block: clamp(72px, 7vw, 128px) clamp(64px, 6vw, 112px);
+}
+
+.closing__text {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 1.2vw, 22px);
+  text-align: center;
+}
+
+.closing .h-hero {
+  max-width: none;
+  font-size: clamp(36px, 4.25vw, 78px);
+  white-space: nowrap;
+}
+
+.closing__lede {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(20px, 2.45vw, 44px);
+  line-height: 1.15;
+  color: var(--white);
+}
+
+.closing .btn {
+  min-height: clamp(66px, 6.6vw, 118px);
+  margin-top: clamp(14px, 1.9vw, 34px);
+  padding-inline: clamp(42px, 5.2vw, 96px);
+  gap: clamp(12px, 1.4vw, 26px);
+  font-size: clamp(22px, 2.75vw, 50px);
+  font-weight: 400;
+}
+
+.closing .btn__arrow {
+  width: 1.15em;
+  height: 0.7em;
+}
+
+.closing__floats {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.drift {
+  position: absolute;
+  transform: rotate(var(--tilt, 0deg));
+}
+
+.closing .part__shadow {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.drift--evening-blend {
+  left: 3.2%;
+  top: 5%;
+  --unit: clamp(120px, 13vw, 250px);
+  --tilt: -12deg;
+  --fd: 9s;
+  --fy: 10px;
+}
+
+.drift--day-blend {
+  left: 2.4%;
+  bottom: 7%;
+  --unit: clamp(104px, 11vw, 212px);
+  --tilt: 9deg;
+  --fd: 7.5s;
+  --fy: 8px;
+  --fdelay: -3s;
+}
+
+.drift--night-notes {
+  left: 12.6%;
+  bottom: 5%;
+  z-index: 1;
+  --unit: clamp(116px, 12.6vw, 242px);
+  --tilt: -14deg;
+  --fd: 10s;
+  --fy: 9px;
+  --fdelay: -5s;
+}
+
+.drift--quiet-kit {
+  right: 3%;
+  top: 5%;
+  --unit: clamp(126px, 13.6vw, 262px);
+  --tilt: 11deg;
+  --fd: 8.5s;
+  --fy: 9px;
+  --fdelay: -2s;
+}
+
+.drift--phone-rest {
+  right: 3.6%;
+  bottom: 7%;
+  --unit: clamp(160px, 17.5vw, 336px);
+  --tilt: -7deg;
+  --fd: 9.5s;
+  --fy: 10px;
+  --fdelay: -6s;
+}
+
+.closing .chiplet {
+  padding: clamp(9px, 0.8vw, 15px) clamp(14px, 1.3vw, 24px);
+  border-radius: 999px;
+  font-size: clamp(14px, 1.3vw, 24px);
+}
+
+.closing .moondot {
+  width: clamp(44px, 4.4vw, 82px);
+  height: clamp(44px, 4.4vw, 82px);
+}
+
+.closing .moondot svg {
+  width: 52%;
+  height: 52%;
+}
+
+.orb--k1 {
+  left: 18.5%;
+  top: 7%;
+  --tilt: -8deg;
+  --fd: 7s;
+  --fy: 7px;
+}
+
+.orb--k2 {
+  right: 16.5%;
+  top: 6%;
+  --tilt: 9deg;
+  --fd: 8s;
+  --fy: 8px;
+  --fdelay: -4s;
+}
+
+.orb--k3 {
+  right: 29.5%;
+  top: 4%;
+  --fd: 6s;
+  --fy: 6px;
+  --fr: 3deg;
+}
+
+/* On small screens the drifting pieces go, and three of the range stand under the button. */
+.closing__row {
+  display: none;
+}
+
+/* ---- Middle widths ---- */
+
+@media (max-width: 1240px) {
+  .see__orb--night {
+    right: calc(100% - 64px);
+  }
+
+  .see__orb--time {
+    left: calc(100% - 56px);
+  }
+
+  .rslide__text {
+    padding-right: var(--gutter);
+  }
+
+  .rslide__photo {
+    display: none;
+  }
+
+  .drift--night-notes {
+    left: 2%;
+    top: 40%;
+    --unit: 110px;
+  }
+
+  .drift--day-blend {
+    left: 14%;
+    bottom: 4%;
+  }
+
+  .orb--k1 {
+    left: 16%;
+  }
+}
+
+/* ---- Narrow screens: one column, words first, picture second ---- */
+
+@media (max-width: 960px) {
+  .hero__grid,
+  .foryou,
+  .alike,
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero .h-hero {
+    max-width: 12ch;
+  }
+
+  .orbit {
+    width: min(100%, 440px);
+    margin-top: 8px;
+  }
+
+  /* At most four pieces around the tin, all inside the stage. */
+  .orb--wide {
+    display: none;
+  }
+
+  .orbit .chiplet {
+    padding: 8px 12px;
+    font-size: 13.5px;
+  }
+
+  .orbit .chiplet--answer {
+    font-size: 15px;
+  }
+
+  .orbit .chiplet--plan {
+    max-width: 168px;
+  }
+
+  .orbit .moondot {
+    width: 44px;
+    height: 44px;
+  }
+
+  .orb--a1 {
+    left: 0;
+    top: 6%;
+  }
+
+  .orbit {
+    margin-bottom: 20px;
+  }
+
+  .orb--a2 {
+    left: 0;
+    top: 86%;
+  }
+
+  .orb--p1 {
+    right: 0;
+    top: 74%;
+  }
+
+  .orb--moon {
+    left: 66%;
+    top: 2%;
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stepcard {
+    grid-template-columns: auto minmax(0, 1fr) 130px;
+    grid-template-rows: auto 1fr;
+  }
+
+  .stepcard__art {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin: 0;
+  }
+
+  /* See what you get, stacked: the problems as a row of pills that scrolls sideways,
+     then the bubble, the phone, the match. */
+  .see__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .see__pick {
+    gap: 18px;
+  }
+
+  .see__bubbles {
+    order: 0;
+    width: min(100%, 460px);
+    margin-inline: auto;
+  }
+
+  .see__tabs {
+    flex-direction: row;
+    gap: 8px;
+    margin-inline: calc(clamp(18px, 3.6vw, 56px) * -1);
+    padding-inline: clamp(18px, 3.6vw, 56px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .see__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .see__tab {
+    flex: none;
+    grid-template-columns: 20px auto;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 18px 0 14px;
+    border-radius: 999px;
+    font-size: 16px;
+    white-space: nowrap;
+    scroll-snap-align: center;
+  }
+
+  .see__tab svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .see__dot {
+    display: none;
+  }
+
+  .see__stage {
+    padding-block: 14px;
+  }
+
+  .see__disc {
+    width: min(112%, 440px);
+  }
+
+  .phone {
+    width: 270px;
+  }
+
+  .phone__screen {
+    min-height: 560px;
+  }
+
+  .pscreen {
+    padding-inline: 14px;
+  }
+
+  .see__pieces {
+    width: 270px;
+  }
+
+  .see__orb--night {
+    right: calc(100% - 96px);
+    top: 1%;
+  }
+
+  .see__orb--time {
+    left: calc(100% - 62px);
+    bottom: 12%;
+  }
+
+  .see__match {
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+
+  .see__match .label {
+    text-align: center;
+  }
+
+  .match__shelf {
+    --unit: 116px;
+    justify-content: center;
+    margin-left: 0;
+  }
+
+  .collage {
+    width: min(100%, 520px);
+    margin-inline: auto;
+  }
+
+  .rangec__stage {
+    min-height: 0;
+  }
+
+  .rangec__field {
+    inset: 0 0 auto 0;
+    width: auto;
+    height: 300px;
+    border-radius: 0 0 44px 44px;
+  }
+
+  .rslide {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .rslide__art {
+    --unit: 180px;
+    height: 300px;
+    padding-right: 0;
+  }
+
+  /* The fact chips keep to the corners, clear of the label. */
+  .rslide__chips li:nth-child(1) {
+    left: 4%;
+    top: 9%;
+  }
+
+  .rslide__chips li:nth-child(2) {
+    right: 4%;
+    top: 44%;
+  }
+
+  .rslide__chips li:nth-child(3) {
+    left: 4%;
+    bottom: 9%;
+  }
+
+  .rslide__text {
+    padding: 24px var(--gutter) 0;
+  }
+
+  .rangec__strip {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .rangec__arrows {
+    justify-content: center;
+  }
+
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 28px;
+  }
+
+  .plan {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+
+  .closing__floats {
+    display: none;
+  }
+
+  .closing__stage {
+    min-height: 0;
+    padding-block: 72px 56px;
+  }
+
+  .closing .h-hero {
+    max-width: 14ch;
+    white-space: normal;
+  }
+
+  .closing__row {
+    --unit: 84px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 36px;
+  }
+
+  .closing__row .part__shadow {
+    background: rgba(0, 0, 0, 0.4);
+  }
+}
+
+@media (max-width: 560px) {
+  .hero__text .btn,
+  .closing .btn {
+    width: 100%;
+  }
+
+  .stepcard {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .stepcard__art {
+    display: none;
+  }
+
+  .phone {
+    width: min(270px, 100%);
+  }
+
+  .see__orb--night {
+    right: calc(100% - 122px);
+  }
+
+  .see__orb--time {
+    left: calc(100% - 84px);
+  }
+
+  .match__shelf {
+    --unit: 100px;
+  }
+
+  .problems {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rslide__price span + span {
+    margin-left: 14px;
+    padding-left: 14px;
+  }
+
+  .alike__figures > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

@@ -1,0 +1,498 @@
+/* The pieces of the result page that are the same whatever its layout: the loading screen,
+   the safety notice, the night buttons, a step with its "Why this" and its round tick, the
+   add-on boxes and the foot of the page. The layout itself is in result.css. */
+
+.guide__loading {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - 72px);
+}
+
+.res {
+  --head: 72px;
+  color: var(--ink);
+}
+
+/* ---- The safety notice: full width ---- */
+
+/* One column: the pages' two-column notice (pages.css) is not for this page. */
+.res .notice {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.res__safety {
+  margin-top: 24px;
+  padding: 20px 24px;
+  background: var(--card);
+}
+
+.res__safety p {
+  max-width: 80ch;
+}
+
+.nights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.night {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--card);
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 16px;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.night:hover {
+  border-color: var(--ink);
+}
+
+.night[data-tonight] {
+  border-color: var(--blue);
+}
+
+.night[data-done] {
+  background: var(--lime);
+}
+
+.night[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
+.night[aria-pressed="true"][data-done] {
+  color: var(--lime);
+}
+
+.day[data-off] {
+  display: none;
+}
+
+.day__head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.day__head .label {
+  color: var(--blue);
+}
+
+.day__head .h-section {
+  font-size: clamp(28px, 3vw, 42px);
+  max-width: 22ch;
+}
+
+.nsteps {
+  display: grid;
+  gap: 10px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 84px 40px minmax(0, 1fr) 44px;
+  align-items: start;
+  gap: 16px;
+  padding: 18px 18px 18px 20px;
+  background: var(--card);
+  border-radius: var(--r-card);
+  scroll-margin-top: calc(var(--head) + 80px);
+}
+
+.step:focus {
+  outline: none;
+}
+
+.step:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.step__time {
+  padding-top: 10px;
+  font-size: 15px;
+}
+
+.step__time[data-words] {
+  padding-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.step__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--blue);
+}
+
+.step__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.step__what {
+  font-family: var(--display);
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.step__how {
+  font-size: 16.5px;
+  color: var(--muted);
+}
+
+.step__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin-top: 2px;
+}
+
+.step__more .why {
+  flex: 1 1 100%;
+}
+
+.step__with {
+  order: -1;
+  padding: 3px 10px;
+  background: var(--white);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.step[data-done] .step__what,
+.step[data-done] .step__how,
+.step[data-done] .step__time {
+  opacity: 0.55;
+}
+
+/* "Why this": opens its text in place. */
+.why__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.why__btn svg {
+  transition: transform var(--fast) var(--ease);
+}
+
+.why[data-open] .why__btn svg {
+  transform: rotate(180deg);
+}
+
+.why__body {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+  font-size: 15.5px;
+  max-width: 68ch;
+}
+
+.why__body[hidden] {
+  display: none;
+}
+
+.why__body b {
+  font-weight: 600;
+}
+
+/* The round Done control: the tick draws itself. */
+.tick {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.tick input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tick__box {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--white);
+  transition:
+    background-color var(--base) var(--ease),
+    border-color var(--base) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.tick:hover .tick__box {
+  border-color: var(--ink);
+}
+
+.tick:active .tick__box {
+  transform: scale(0.94);
+}
+
+.tick__box svg {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset var(--base) var(--ease) 60ms;
+}
+
+.tick input:checked + .tick__box {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.tick input:checked + .tick__box svg {
+  stroke-dashoffset: 0;
+}
+
+.tick input:focus-visible + .tick__box {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.day__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 12px;
+  padding: 18px 24px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-card);
+}
+
+.nextbar {
+  display: none;
+}
+
+.res__noplan {
+  margin-top: 14px;
+  max-width: 760px;
+}
+
+.res__alone {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.res__alone li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 320px;
+}
+
+.addons {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.addon {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  font-size: 15.5px;
+  cursor: pointer;
+}
+
+.addon input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.addon__box {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--white);
+  color: transparent;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.addon input:checked + .addon__box {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--lime);
+}
+
+.addon input:focus-visible + .addon__box {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* ---- Footer of the page ---- */
+
+.res__foot {
+  padding-block: 28px 56px;
+  border-top: 1px solid var(--line);
+}
+
+.res__foot .wrap {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.res__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+
+.res__writer {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .res {
+    --head: 64px;
+  }
+
+  .nights {
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .night {
+    width: 42px;
+    height: 42px;
+  }
+
+  .step {
+    grid-template-columns: 40px minmax(0, 1fr) 44px;
+    gap: 6px 12px;
+    padding: 14px;
+  }
+
+  .step__time,
+  .step__time[data-words] {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 0;
+    font-size: 13.5px;
+  }
+
+  .step__icon {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .step__text {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .step .tick {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .step__what {
+    font-size: 18px;
+  }
+
+  .nextbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px rgba(4, 33, 74, 0.08);
+  }
+
+  .nextbar__text {
+    display: grid;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .nextbar__text .mono {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .nextbar__what {
+    overflow: hidden;
+    font-family: var(--display);
+    font-size: 16px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .nextbar .btn {
+    flex: none;
+  }
+}
+
+@media (max-width: 420px) {
+
+  .night {
+    width: 38px;
+    height: 38px;
+    font-size: 14.5px;
+  }
+}

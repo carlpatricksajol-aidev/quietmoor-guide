@@ -37,19 +37,57 @@ nothing else; a run without a model key is written to a separate file the page i
 | 6 Check | `6-check.ts` | Code rules, then the swap test: rewrite once or drop |
 | 7 Render | `7-render.ts` | The branded page; prints as a clean PDF |
 | 8 Learn | `8-learn.ts` | Events, and the next tip from what is not done |
+| 9 Recommend | `9-recommend.ts` | Code, no model: up to three products and one plan, each with the answer it came from; nothing you eat or drink after a safety yes |
 
-`run.ts` runs them in order. The approved list is `lib/library/tips.ts` (demo content, not
+`run.ts` runs steps 2 to 6; steps 7 to 9 run when the page is shown, from the stored guide.
+The made-up range is `lib/products.ts` and the three plans, with every sum the pages show,
+are `lib/plans.ts`. The approved list is `lib/library/tips.ts` (demo content, not
 reviewed by a clinician). The model client is `lib/model/openrouter.ts`. Storage is
 `lib/store/` (Supabase, or a local file). Pages are in `app/`, tests in `tests/`.
 
 ## The brand and the screens
 
-Quietmoor and Evening Blend are made up. The four photographs in `public/brand/` were made
-with an image model: one packshot first, then three scenes that use it as the reference, so
-the tin is the same in every picture. Icons are lucide (`lucide-react`, pinned).
+Quietmoor, its five products, their prices and the three plans are made up. Nothing is sold. The pictures in `public/brand/` were made with an
+image model: one packshot first, then every other picture with it as the reference, so the
+tin is the same everywhere. The people in the photographs are not customers. `lib/photos.ts`
+imports them, so the build knows their sizes and serves each at a content-hashed address:
+`PHOTO` for the rectangular photographs, `CUT` for the product cut out on a transparent
+ground (`public/brand/cut/`).
 
-- `/` the landing page: the photograph, a real example night, the product, the work-sample note.
-- `/quiz` one question per screen, with Back, Enter to continue and a progress row.
-- `/guide/[id]` the customer's page: tonight's steps to tick, one night at a time
-  (`components/GuideNights.tsx`). Printing shows all seven nights.
-- `/how` the eight steps; `/proof` the measured numbers from `proof/results.json`.
+The look is set down in `design-brief.md`: a light, calm, customer-facing page (white and a
+light blue-grey `#C7D1DD`, ink `#04214A`, Elite Blue `#0251B0` for the brand shape, and one
+accent, Volt Lime `#D1FF42`, used only as a fill with ink on it), Outfit for headings, Hanken Grotesk for reading, IBM Plex Mono for clock times.
+Styles are plain CSS, one file per page in `app/styles/`. There is no animation library:
+the moves are CSS plus three small client components, and all of them are off with reduced
+motion.
+
+- `/` the landing page has one job, to get a visitor into the quiz. In order: a blue hero with
+  the question, one product and one button, with the answers and plan lines floating round
+  the tin; how the quiz works; "See what you get", four made-up customers shown on a phone;
+  a step for each thing that keeps people up; the range, one product per slide; three plans;
+  the measured numbers (read from `proof/results.json`); questions; a closing band.
+  - `lib/showcase.ts` works out everything those sections show with the pipeline's own
+    code (steps 2 to 5 with the stand-in writer, then step 9): each example's night 1, its
+    product match and plan, the step named on each problem card, each range slide, and
+    which plan the rules pick most over the 20 test customers. Nothing there is typed.
+  - `components/ResultsCarousel.tsx` (a list of problems, a phone with that customer's
+    plan, their match) and `components/RangeCarousel.tsx` show one at a time (tabs or
+    arrows, keys, swipe) and move on by themselves while on screen, holding on hover or
+    focus and resting after a manual move. `components/FloatField.tsx` pauses the floating
+    pieces off screen and lets them shift a few pixels against a desktop pointer.
+  - `lib/prefill.ts`: values can travel to the quiz in the address and become its starting
+    answers.
+- `/quiz` (`components/QuizForm.tsx`) one question a screen and nothing else on it: the
+  question large at the left with its number behind it, the answers at the right, and one
+  bar at the foot with Back, the progress and Continue. Enter moves on. On a phone the two
+  stack. Then a blue waiting screen: the tin, and the real seconds counted behind it.
+- `/guide/[id]` the customer's page (`components/Result.tsx`, laid out in
+  `app/styles/result.css`): one scroll in three numbered parts. 01 the product that fits
+  best, large, with its one reason and one button, then the other picks as large pictures;
+  02 tonight's steps to tick, with seven night buttons; 03 the plan that fits, what is in
+  the box and the total. A slim bar names the parts and follows the page. All of it is
+  step 9 and step 7 laid out; after a safety yes it shows no drink mix and no drink plan.
+  Printing shows all seven nights.
+- `/checkout` an order summary for a plan and a plain notice that this is a demo. There is no
+  form on it: no email, no address, no card.
+- `/how` the nine steps; `/proof` the measured numbers from `proof/results.json`.

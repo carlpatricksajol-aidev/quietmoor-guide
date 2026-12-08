@@ -1,0 +1,773 @@
+/* The quiz. One question per screen on the tint ground and nothing else on it: the question
+   large at the left with its number huge behind it, the answers at the right, and one white
+   bar at the foot with Back, the ten-part progress and Continue. On a phone the two stack.
+   Then the blue waiting screen. */
+
+/* Inside the quiz there is no site footer: nothing below the question but the way forward. */
+html[data-page="quiz"] .site-footer {
+  display: none;
+}
+
+.quiz {
+  --top: 72px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+/* ---- Top: the wordmark and the count ---- */
+
+.quiz__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  max-width: var(--maxw);
+  height: var(--top);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.quiz__count {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* ---- The question at the left, the answers at the right ---- */
+
+.quiz__panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+@keyframes step-fwd {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+@keyframes step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.quiz__step {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 112px);
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: clamp(20px, 4vh, 48px) var(--gutter) clamp(28px, 6vh, 64px);
+}
+
+.quiz__ask {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  animation: step-fwd 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quiz__answer {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  animation: step-fwd 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.quiz__step[data-dir="back"] .quiz__ask,
+.quiz__step[data-dir="back"] .quiz__answer {
+  animation-name: step-back;
+}
+
+/* The number of the question, behind it. */
+.quiz__ghost {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: -0.06em;
+  transform: translateY(-50%);
+  font-family: var(--display);
+  font-size: clamp(240px, 31vw, 520px);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  user-select: none;
+  animation: ghost-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quiz__ask > :not(.quiz__ghost) {
+  position: relative;
+  z-index: 1;
+}
+
+.quiz__hello {
+  font-family: var(--display);
+  font-size: 19px;
+  color: var(--blue);
+}
+
+.quiz__q {
+  max-width: 13ch;
+  font-family: var(--display);
+  font-size: clamp(38px, 4.9vw, 80px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  outline: none;
+}
+
+.quiz__help {
+  max-width: 36ch;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.quiz__help--note {
+  font-size: 15.5px;
+}
+
+.quiz__sub {
+  font-family: var(--display);
+  font-size: 20px;
+  margin-top: 10px;
+}
+
+/* What is still missing. Empty until Continue finds something. */
+.quiz__hint:empty {
+  display: none;
+}
+
+.quiz__hint,
+.quiz__errors {
+  justify-self: start;
+  padding: 10px 14px;
+  background: var(--white);
+  border-left: 3px solid var(--lime);
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.quiz__errors {
+  margin-top: 16px;
+}
+
+/* ---- Answer tiles: a real radio or checkbox under a white card with an icon ---- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  padding: 16px 44px 16px 16px;
+  background: var(--white);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-card);
+  font-family: var(--display);
+  font-size: 18px;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.tile:hover {
+  border-color: var(--blue);
+}
+
+.tile:active {
+  transform: scale(0.985);
+}
+
+.tile input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tile__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--white);
+}
+
+.tile__tick {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.tile:has(input:checked) {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.tile:has(input:checked) .tile__tick {
+  opacity: 1;
+  transform: none;
+}
+
+.tile:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* Four answers or fewer: taller tiles, the icon above the words. */
+@media (min-width: 961px) {
+  .tiles[data-n="2"] .tile,
+  .tiles[data-n="3"] .tile,
+  .tiles[data-n="4"] .tile {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: 136px;
+    padding: 18px 20px;
+    font-size: 20px;
+  }
+}
+
+/* ---- Text and time fields ---- */
+
+.field {
+  width: 100%;
+  min-height: 64px;
+  padding: 16px 18px;
+  background: var(--white);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-card);
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink);
+  transition: border-color var(--fast) var(--ease);
+}
+
+.field:hover {
+  border-color: var(--blue);
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 0;
+  border-color: var(--blue);
+  border-radius: var(--r-card);
+}
+
+.field--name,
+.field--area {
+  margin-top: 8px;
+}
+
+.field--name {
+  max-width: 520px;
+}
+
+.field--area {
+  display: block;
+  min-height: 168px;
+  font-size: 19px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.field::placeholder {
+  color: var(--muted);
+}
+
+.times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.times--one {
+  grid-template-columns: minmax(0, calc(50% - 6px));
+}
+
+.timebox {
+  display: grid;
+  gap: 6px;
+}
+
+.timebox__label {
+  font-family: var(--display);
+  font-size: 16px;
+}
+
+/* ---- The three safety questions: three white rows, No and Yes on each ---- */
+
+.yesno {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.yesno fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 20px;
+  align-items: center;
+  padding: 16px 16px 16px 20px;
+  background: var(--white);
+  border: 0;
+  border-radius: var(--r-card);
+}
+
+/* A floated legend becomes an ordinary grid item, so it can sit beside its answers. */
+.yesno legend {
+  float: left;
+  padding: 0;
+  font-family: var(--display);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.yesno__pair {
+  display: flex;
+  gap: 8px;
+}
+
+.yn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 84px;
+  min-height: 48px;
+  padding: 8px 18px;
+  background: var(--card);
+  border-radius: 999px;
+  font-family: var(--display);
+  font-size: 17px;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.yn input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.yn:hover {
+  background: var(--tint-2);
+}
+
+.yn:has(input:checked) {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.yn:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.quiz__care {
+  font-size: 16px;
+}
+
+/* ---- The bar at the foot: Back, the progress, Continue ---- */
+
+.quiz__nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: var(--white);
+  border-top: 1px solid var(--line);
+}
+
+.quiz__navrow {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  width: 100%;
+  max-width: var(--maxw);
+  min-height: 92px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.quiz__back {
+  justify-self: start;
+  padding: 12px 0;
+  background: none;
+  border: 0;
+  font-family: var(--display);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.quiz__segs {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 520px;
+  justify-self: center;
+}
+
+.quiz__segs i {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tint-2);
+  transition: background-color var(--base) var(--ease);
+}
+
+.quiz__segs i[data-on] {
+  background: var(--blue);
+}
+
+.quiz__keys {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.quiz__continue {
+  min-width: 220px;
+  min-height: 64px;
+  padding-inline: 36px;
+  font-size: 20px;
+}
+
+/* Larger answers, now that they have half the screen to themselves. */
+@media (min-width: 961px) {
+  .quiz .tiles {
+    gap: 14px;
+    margin-top: 0;
+  }
+
+  .quiz .tile {
+    min-height: 96px;
+    padding: 20px 48px 20px 20px;
+    border-radius: 20px;
+    font-size: 20px;
+  }
+
+  .quiz .tiles[data-n="2"] .tile,
+  .quiz .tiles[data-n="3"] .tile,
+  .quiz .tiles[data-n="4"] .tile {
+    min-height: 168px;
+    padding: 22px 24px;
+    font-size: 23px;
+  }
+
+  .quiz .field--name {
+    max-width: none;
+    min-height: 96px;
+    margin-top: 0;
+    padding-inline: 28px;
+    border-radius: 20px;
+    font-family: var(--display);
+    font-size: 40px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  .quiz .field--area {
+    min-height: 240px;
+    margin-top: 0;
+    padding: 24px 28px;
+    border-radius: 20px;
+    font-size: 22px;
+  }
+}
+
+/* ---- Phones: the question, then the answers; Continue stays at the thumb ---- */
+
+@media (max-width: 960px) {
+  .quiz {
+    --top: 56px;
+  }
+
+  .quiz[data-typing] {
+    min-height: 0;
+  }
+
+  .quiz__top .wordmark {
+    font-size: 21px;
+  }
+
+  .quiz__step {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    gap: 22px;
+    padding-block: 12px 24px;
+  }
+
+  .quiz__ask {
+    gap: 12px;
+  }
+
+  .quiz__ghost {
+    top: -18px;
+    left: auto;
+    right: -8px;
+    transform: none;
+    font-size: 168px;
+  }
+
+  .quiz__q {
+    max-width: 14ch;
+    font-size: clamp(34px, 9.4vw, 48px);
+  }
+
+  .quiz__help {
+    font-size: 17px;
+  }
+
+  .quiz__navrow {
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 76px;
+  }
+
+  /* The progress is the top edge of the bar. */
+  .quiz__segs {
+    position: absolute;
+    inset: -2px 0 auto;
+    max-width: none;
+    gap: 0;
+  }
+
+  .quiz__segs i {
+    height: 3px;
+    border-radius: 0;
+  }
+
+  .quiz__keys {
+    display: none;
+  }
+
+  .quiz__continue {
+    justify-self: end;
+    min-width: 176px;
+    min-height: 56px;
+    font-size: 18px;
+  }
+
+  .tile {
+    min-height: 72px;
+    padding: 12px 38px 12px 12px;
+    gap: 10px;
+    font-size: 16.5px;
+  }
+
+  .tile__icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .yesno fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .tiles {
+    gap: 8px;
+  }
+
+  .tile {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 104px;
+    padding: 12px 30px 12px 12px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz__ask,
+  .quiz__answer,
+  .quiz__ghost,
+  .wait__text > *,
+  .wait__stage .part,
+  .wait__doing {
+    animation: none !important;
+  }
+}
+
+/* ---- Waiting for the plan: one blue screen, the tin, the seconds behind it ---- */
+
+.wait {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100dvh;
+  padding-block: 96px 48px;
+  overflow: hidden;
+}
+
+.wait__mark {
+  position: absolute;
+  top: 20px;
+  left: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter)));
+  color: var(--white);
+}
+
+.wait__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 72px);
+}
+
+.wait__text {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+
+.wait__text > * {
+  animation: rx-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wait .label {
+  color: var(--white);
+  opacity: 0.72;
+}
+
+.wait__h {
+  max-width: 12ch;
+  font-family: var(--display);
+  font-size: clamp(44px, 5.6vw, 88px);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* One line at a time; each new line comes up from below. */
+.wait__text > .wait__doing {
+  min-height: 1.4em;
+  margin-top: 10px;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.1vw, 30px);
+  line-height: 1.3;
+  animation-duration: 0.6s;
+}
+
+.wait__usual {
+  font-size: 16px;
+  color: var(--fg-2);
+}
+
+.wait__stage {
+  --unit: clamp(250px, 56vh, 540px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(340px, 66vh, 640px);
+}
+
+.wait__stage::before {
+  content: "";
+  position: absolute;
+  inset: 4% -10%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+/* The seconds, counted behind the tin and a little to its right. */
+.wait__ghost {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + var(--unit) * 0.2);
+  transform: translateY(-64%);
+  font-family: var(--display);
+  font-size: clamp(180px, 22vw, 340px);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.16);
+  user-select: none;
+}
+
+.wait__stage .part {
+  position: relative;
+  z-index: 1;
+  animation: rx-settle 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+@media (max-width: 860px) {
+  .wait {
+    align-items: start;
+    padding-block: 88px 32px;
+  }
+
+  .wait__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wait__stage {
+    --unit: clamp(210px, 58vw, 300px);
+    min-height: 0;
+    padding-block: 32px;
+  }
+
+  .wait__ghost {
+    font-size: 150px;
+  }
+}

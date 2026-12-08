@@ -1,46 +1,49 @@
 "use client";
 
-import Image from "next/image";
+// The quiz: one question per screen and nothing else on it. The question is set large at the
+// left with its number huge behind it, the answers are at the right, and one bar at the foot
+// holds Back, the progress and Continue. Enter moves on. Arriving from the landing
+// page with a goal or a lights-out time already picked starts with those answers filled in.
+// The questions, their keys, the rules for moving on and the POST are the pipeline's step 1.
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
-  Baby,
-  Bed,
+  Ban,
   Brain,
-  Briefcase,
   CalendarClock,
-  CandyOff,
   Check,
-  CircleCheck,
-  CircleDashed,
-  CircleOff,
-  Clock,
+  CircleSlash,
+  Clock3,
   Coffee,
   Dumbbell,
-  Filter,
   Flower2,
   House,
-  Lamp,
+  Laptop,
   Leaf,
-  type LucideIcon,
   MilkOff,
   MonitorOff,
   Moon,
-  PenLine,
+  MoonStar,
   Pill,
-  ScanSearch,
   Shuffle,
   Smartphone,
+  Sprout,
   Sun,
   Sunrise,
   Sunset,
+  Users,
   Utensils,
-  Vegan,
-  Volume2,
+  UtensilsCrossed,
+  VolumeX,
+  CandyOff,
   WheatOff,
+  type LucideIcon,
 } from "lucide-react";
+import { ProductArt } from "@/components/ProductArt";
+import { Arrow } from "@/components/QuizCta";
+import { BRAND } from "@/lib/brand";
+import { parsePrefill } from "@/lib/prefill";
 import {
   CAFFEINE_LABEL,
   DIET_LABEL,
@@ -51,6 +54,7 @@ import {
   TRIED_LABEL,
   WORK_LABEL,
 } from "@/lib/quiz/questions";
+import { to24 } from "@/lib/time";
 
 type Form = {
   first_name: string;
@@ -92,34 +96,70 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const SET_HOURS = ["day", "evening", "night_shift"];
 const CAFFEINE_OPTION: Record<string, string> = { ...CAFFEINE_LABEL, none: "I do not have caffeine" };
 
-// One line icon per answer, all from the same set.
-const ICON: Record<string, Record<string, LucideIcon>> = {
-  goal: { fall_asleep: Moon, stay_asleep: Bed, wake_rested: Sunrise, wind_down: Lamp },
-  work: { day: Sun, evening: Sunset, night_shift: Moon, home: House, irregular: Shuffle },
-  obstacles: {
-    racing_thoughts: Brain,
-    phone: Smartphone,
-    late_caffeine: Coffee,
-    noise_light: Volume2,
-    late_meals: Utensils,
-    work_stress: Briefcase,
-    family: Baby,
-    irregular_hours: CalendarClock,
-  },
-  tried: {
-    melatonin: Pill,
-    tea: Leaf,
-    no_screens: MonitorOff,
-    meditation: Flower2,
-    exercise: Dumbbell,
-    nothing: CircleDashed,
-  },
-  caffeine: { none: CircleOff, morning: Sunrise, afternoon: Sun, evening: Sunset },
-  diet: { none: CircleCheck, vegan: Vegan, no_dairy: MilkOff, no_sugar: CandyOff, gluten_free: WheatOff },
-};
-
-// Screens where Enter makes a new line, so Ctrl+Enter moves on.
+// Screens where you type. On a phone the Continue button then sits right under the box,
+// above the keyboard. In the two long ones Enter makes a new line, so Ctrl+Enter moves on.
+const TYPING_STEPS = ["first_name", "bad_day", "why_bought"];
 const AREA_STEPS = ["bad_day", "why_bought"];
+
+// A short line above some questions, using the first name once we have it.
+function hello(key: string, name: string): string {
+  if (!name) return "";
+  switch (key) {
+    case "goal":
+      return `Good to meet you, ${name}`;
+    case "bad_day":
+      return `Take your time with this one, ${name}`;
+    case "why_bought":
+      return `Nearly there, ${name}`;
+    case "safety":
+      return `Last one, ${name}`;
+    default:
+      return "";
+  }
+}
+
+// One line icon per answer tile.
+const ICON: Record<string, LucideIcon> = {
+  // goal
+  fall_asleep: Moon,
+  stay_asleep: Clock3,
+  wake_rested: Sunrise,
+  wind_down: Sunset,
+  // work
+  day: Sun,
+  "work:evening": Sunset,
+  night_shift: MoonStar,
+  home: House,
+  irregular: Shuffle,
+  // what keeps you up
+  racing_thoughts: Brain,
+  phone: Smartphone,
+  late_caffeine: Coffee,
+  noise_light: VolumeX,
+  late_meals: Utensils,
+  work_stress: Laptop,
+  family: Users,
+  irregular_hours: CalendarClock,
+  // tried
+  melatonin: Pill,
+  tea: Leaf,
+  no_screens: MonitorOff,
+  meditation: Flower2,
+  exercise: Dumbbell,
+  nothing: CircleSlash,
+  // caffeine
+  "caffeine:none": Ban,
+  morning: Sunrise,
+  afternoon: Sun,
+  "caffeine:evening": Moon,
+  // diet
+  "diet:none": UtensilsCrossed,
+  vegan: Sprout,
+  no_dairy: MilkOff,
+  no_sugar: CandyOff,
+  gluten_free: WheatOff,
+};
+const iconFor = (group: string, value: string): LucideIcon => ICON[`${group}:${value}`] ?? ICON[value] ?? Moon;
 
 // What is still missing on a screen, in the customer's language. Empty string means go on.
 function missing(key: string, f: Form): string {
@@ -158,11 +198,29 @@ export function QuizForm() {
   const [hint, setHint] = useState("");
   const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+  const [picked, setPicked] = useState<{ goal: boolean; bed: boolean }>({ goal: false, bed: false });
   const stepRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
   const step = STEPS[at];
   const last = at === STEPS.length - 1;
+
+  // Arriving from the landing page: a goal picked in the hero, or a lights-out time picked
+  // beside the example, is in the address. It becomes the starting answer and can be changed.
+  useEffect(() => {
+    const pre = parsePrefill(window.location.search);
+    if (!pre) return;
+    setForm((f) => ({
+      ...f,
+      goal: pre.goal ?? f.goal,
+      wake_time: pre.wake !== undefined ? to24(pre.wake) : f.wake_time,
+      bed_time: pre.bed !== undefined ? to24(pre.bed) : f.bed_time,
+      work: pre.workEnd !== undefined ? "day" : f.work,
+      work_end: pre.workEnd !== undefined ? to24(pre.workEnd) : f.work_end,
+      obstacles: pre.obstacles ?? f.obstacles,
+    }));
+    setPicked({ goal: pre.goal !== undefined, bed: pre.bed !== undefined });
+  }, []);
 
   // After a move, put the keyboard where the answer goes: the text box, or the question.
   useEffect(() => {
@@ -198,9 +256,14 @@ export function QuizForm() {
   }
 
   async function next() {
+    if (sending) return;
     const problem = missing(step.key, form);
     if (problem) {
       setHint(problem);
+      // On a long screen the hint can be above the fold of a phone: bring it into view.
+      requestAnimationFrame(() =>
+        stepRef.current?.querySelector(".quiz__hint")?.scrollIntoView({ block: "nearest" }),
+      );
       return;
     }
     if (!last) {
@@ -230,9 +293,38 @@ export function QuizForm() {
     setSending(false);
   }
 
-  if (sending) return <Waiting />;
+  // Enter moves on from anywhere on the screen (not only from inside a text box). In the
+  // two long text boxes Enter makes a new line; on a button or a link it does what it says.
+  const nextRef = useRef(next);
+  useEffect(() => {
+    nextRef.current = next;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "TEXTAREA" || t.tagName === "BUTTON" || t.tagName === "A")) return;
+      e.preventDefault();
+      void nextRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-  const option = (
+  if (sending) return <Waiting form={form} />;
+
+  const name = form.first_name.trim();
+  const greeting = hello(step.key, name);
+  const no = String(at + 1).padStart(2, "0");
+  const fromLanding =
+    step.key === "goal" && picked.goal
+      ? "From your pick on the first page. Change it if you like."
+      : step.key === "schedule" && picked.bed
+        ? "Lights out is set from the example you tried. Change anything."
+        : "";
+
+  // An answer tile: a real radio or checkbox under a large white card with an icon.
+  const tile = (
     type: "radio" | "checkbox",
     group: string,
     value: string,
@@ -240,56 +332,41 @@ export function QuizForm() {
     checked: boolean,
     onChange: () => void,
   ) => {
-    const Icon = ICON[group]?.[value];
+    const Icon = iconFor(group, value);
     return (
-      <label key={value} className="choice">
+      <label key={value} className="tile">
         <input type={type} name={group} checked={checked} onChange={onChange} />
-        {Icon ? (
-          <span className="choice__icon">
-            <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
-          </span>
-        ) : null}
-        <span className="choice__label">{label}</span>
-        <span className="choice__mark" aria-hidden="true">
-          <Check size={16} strokeWidth={2} />
+        <span className="tile__icon" aria-hidden="true">
+          <Icon size={24} strokeWidth={1.5} />
+        </span>
+        <span className="tile__label">{label}</span>
+        <span className="tile__tick" aria-hidden="true">
+          <Check size={14} strokeWidth={2.4} />
         </span>
       </label>
     );
   };
 
   const radios = (k: "goal" | "work" | "caffeine", options: Record<string, string>, labelledBy = "q-title") => (
-    <div
-      className="choices"
-      role="radiogroup"
-      aria-labelledby={labelledBy}
-      data-many={Object.keys(options).length > 4 || undefined}
-    >
+    <div className="tiles" role="radiogroup" aria-labelledby={labelledBy} data-n={Object.keys(options).length}>
       {Object.entries(options).map(([value, label]) =>
-        option("radio", k, value, cap(label), form[k] === value, () => set(k, value)),
+        tile("radio", k, value, cap(label), form[k] === value, () => set(k, value)),
       )}
     </div>
   );
 
   const checks = (k: "obstacles" | "tried" | "diet", options: Record<string, string>, alone?: string) => (
-    <div
-      className="choices"
-      role="group"
-      aria-labelledby="q-title"
-      data-many={Object.keys(options).length > 4 || undefined}
-    >
+    <div className="tiles" role="group" aria-labelledby="q-title" data-n={Object.keys(options).length}>
       {Object.entries(options).map(([value, label]) =>
-        option("checkbox", k, value, cap(label), form[k].includes(value), () => toggle(k, value, alone)),
+        tile("checkbox", k, value, cap(label), form[k].includes(value), () => toggle(k, value, alone)),
       )}
     </div>
   );
 
-  const time = (k: "wake_time" | "bed_time" | "work_end", label: string, Icon: LucideIcon) => (
+  const time = (k: "wake_time" | "bed_time" | "work_end", label: string) => (
     <label className="timebox">
-      <span className="timebox__label">
-        <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
-        {label}
-      </span>
-      <input className="field" type="time" value={form[k]} onChange={(e) => set(k, e.target.value)} />
+      <span className="timebox__label">{label}</span>
+      <input className="field mono" type="time" value={form[k]} onChange={(e) => set(k, e.target.value)} />
     </label>
   );
 
@@ -298,197 +375,227 @@ export function QuizForm() {
   };
 
   return (
-    <form
-      className="quiz__form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void next();
-      }}
-    >
-      <div className="quiz__progress">
-        <p className="quiz__count">
-          Question {at + 1} of {STEPS.length}
+    <div className="quiz on-tint" data-typing={TYPING_STEPS.includes(step.key) || undefined}>
+      <header className="quiz__top">
+        <Link href="/" className="wordmark" aria-label={`${BRAND.name}, home`}>
+          {BRAND.name}
+        </Link>
+        <p className="quiz__count mono">
+          {no} / {STEPS.length}
         </p>
-        <ol className="quiz__dots" aria-hidden="true">
-          {STEPS.map((s, i) => (
-            <li key={s.key} data-state={i < at ? "done" : i === at ? "now" : "todo"} />
-          ))}
-        </ol>
-      </div>
+      </header>
 
-      <div className="quiz__step" key={step.key} data-dir={dir} ref={stepRef}>
-        <h1 id="q-title" tabIndex={-1}>
-          {step.title}
-        </h1>
-        {step.help ? <p className="quiz__help">{step.help}</p> : null}
-
-        {step.key === "first_name" && (
-          <input
-            className="field"
-            type="text"
-            autoFocus
-            autoComplete="given-name"
-            aria-labelledby="q-title"
-            maxLength={40}
-            value={form.first_name}
-            onChange={(e) => set("first_name", e.target.value)}
-          />
-        )}
-
-        {step.key === "goal" && radios("goal", GOAL_LABEL)}
-
-        {step.key === "bad_day" && (
-          <textarea
-            className="field field--area"
-            aria-labelledby="q-title"
-            rows={4}
-            maxLength={400}
-            placeholder="I fall asleep fine, then I am wide awake at 3"
-            value={form.bad_day}
-            onChange={(e) => set("bad_day", e.target.value)}
-            onKeyDown={onAreaKey}
-          />
-        )}
-
-        {step.key === "schedule" && (
-          <>
-            <div className="times">
-              {time("wake_time", "I get up at", Sunrise)}
-              {time("bed_time", "I want lights out at", Moon)}
-            </div>
-            <p className="quiz__sub" id="q-work">
-              I work
-            </p>
-            {radios("work", WORK_LABEL, "q-work")}
-            {SET_HOURS.includes(form.work) && (
-              <div className="times times--one">{time("work_end", "I finish work at", Briefcase)}</div>
-            )}
-          </>
-        )}
-
-        {step.key === "obstacles" && checks("obstacles", OBSTACLE_LABEL)}
-        {step.key === "tried" && checks("tried", TRIED_LABEL, "nothing")}
-        {step.key === "caffeine" && radios("caffeine", CAFFEINE_OPTION)}
-        {step.key === "diet" && checks("diet", DIET_LABEL, "none")}
-
-        {step.key === "why_bought" && (
-          <textarea
-            className="field field--area"
-            aria-labelledby="q-title"
-            rows={3}
-            maxLength={400}
-            value={form.why_bought}
-            onChange={(e) => set("why_bought", e.target.value)}
-            onKeyDown={onAreaKey}
-          />
-        )}
-
-        {step.key === "safety" && (
-          <div className="yesno">
-            {SAFETY_QUESTIONS.map((q) => (
-              <fieldset key={q.key}>
-                <legend>{q.label}</legend>
-                <label className="choice choice--inline">
-                  <input
-                    type="radio"
-                    name={q.key}
-                    checked={form[q.key] === false}
-                    onChange={() => set(q.key, false)}
-                  />
-                  <span className="choice__label">No</span>
-                </label>
-                <label className="choice choice--inline">
-                  <input
-                    type="radio"
-                    name={q.key}
-                    checked={form[q.key] === true}
-                    onChange={() => set(q.key, true)}
-                  />
-                  <span className="choice__label">Yes</span>
-                </label>
-              </fieldset>
-            ))}
+      <form
+        className="quiz__panel"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void next();
+        }}
+      >
+        <div className="quiz__step" key={step.key} data-dir={dir} data-step={step.key} ref={stepRef}>
+          <div className="quiz__ask">
+            <span className="quiz__ghost" aria-hidden="true">
+              {no}
+            </span>
+            {greeting ? <p className="quiz__hello">{greeting}</p> : null}
+            <h1 id="q-title" className="quiz__q" tabIndex={-1}>
+              {step.title}
+            </h1>
+            {step.help ? <p className="quiz__help">{step.help}</p> : null}
+            {fromLanding ? <p className="quiz__help quiz__help--note">{fromLanding}</p> : null}
           </div>
-        )}
-      </div>
 
-      <p className="quiz__hint" role="alert">
-        {hint}
-      </p>
-      {errors.length > 0 && (
-        <ul className="quiz__errors" role="alert">
-          {errors.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-      )}
+          <div className="quiz__answer">
+            {/* What is still missing sits above the answer, so a phone keyboard cannot cover it. */}
+            <p className="quiz__hint" role="alert">
+              {hint}
+            </p>
 
-      <div className="quiz__nav">
-        {at > 0 ? (
-          <button type="button" className="btn btn--quiet" onClick={back}>
-            <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" />
-            Back
-          </button>
-        ) : (
-          <span />
-        )}
-        <div className="quiz__go">
-          <span className="quiz__keys" aria-hidden="true">
-            {AREA_STEPS.includes(step.key) ? <kbd>Ctrl</kbd> : null}
-            <kbd>Enter</kbd>
-          </span>
-          <button type="submit" className="btn">
-            {last ? "Write my plan" : "Next"}
-            <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
-          </button>
+            {step.key === "first_name" && (
+              <input
+                className="field field--name"
+                type="text"
+                autoFocus
+                autoComplete="given-name"
+                autoCapitalize="words"
+                enterKeyHint="next"
+                aria-labelledby="q-title"
+                maxLength={40}
+                value={form.first_name}
+                onChange={(e) => set("first_name", e.target.value)}
+              />
+            )}
+
+            {step.key === "goal" && radios("goal", GOAL_LABEL)}
+
+            {step.key === "bad_day" && (
+              <textarea
+                className="field field--area"
+                aria-labelledby="q-title"
+                rows={5}
+                maxLength={400}
+                placeholder="For example: I fall asleep fine, then I am wide awake at 3"
+                value={form.bad_day}
+                onChange={(e) => set("bad_day", e.target.value)}
+                onKeyDown={onAreaKey}
+              />
+            )}
+
+            {step.key === "schedule" && (
+              <>
+                <div className="times">
+                  {time("wake_time", "I get up at")}
+                  {time("bed_time", "Lights out at")}
+                </div>
+                <p className="quiz__sub" id="q-work">
+                  I work
+                </p>
+                {radios("work", WORK_LABEL, "q-work")}
+                {SET_HOURS.includes(form.work) && (
+                  <div className="times times--one">{time("work_end", "I finish work at")}</div>
+                )}
+              </>
+            )}
+
+            {step.key === "obstacles" && checks("obstacles", OBSTACLE_LABEL)}
+            {step.key === "tried" && checks("tried", TRIED_LABEL, "nothing")}
+            {step.key === "caffeine" && radios("caffeine", CAFFEINE_OPTION)}
+            {step.key === "diet" && checks("diet", DIET_LABEL, "none")}
+
+            {step.key === "why_bought" && (
+              <textarea
+                className="field field--area"
+                aria-labelledby="q-title"
+                rows={4}
+                maxLength={400}
+                placeholder="For example: I wanted an evening routine that is not pills"
+                value={form.why_bought}
+                onChange={(e) => set("why_bought", e.target.value)}
+                onKeyDown={onAreaKey}
+              />
+            )}
+
+            {step.key === "safety" && (
+              <>
+                <div className="yesno">
+                  {SAFETY_QUESTIONS.map((q) => (
+                    <fieldset key={q.key}>
+                      <legend>{q.label}</legend>
+                      <div className="yesno__pair">
+                        <label className="yn">
+                          <input
+                            type="radio"
+                            name={q.key}
+                            checked={form[q.key] === false}
+                            onChange={() => set(q.key, false)}
+                          />
+                          <span>No</span>
+                        </label>
+                        <label className="yn">
+                          <input
+                            type="radio"
+                            name={q.key}
+                            checked={form[q.key] === true}
+                            onChange={() => set(q.key, true)}
+                          />
+                          <span>Yes</span>
+                        </label>
+                      </div>
+                    </fieldset>
+                  ))}
+                </div>
+                <p className="quiz__care">A yes does not end the quiz. It makes your plan more careful.</p>
+              </>
+            )}
+
+            {errors.length > 0 && (
+              <ul className="quiz__errors" role="alert">
+                {errors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
-      </div>
-    </form>
+
+        <div className="quiz__nav">
+          <div className="quiz__navrow">
+            {at > 0 ? (
+              <button type="button" className="quiz__back textlink" onClick={back}>
+                Back
+              </button>
+            ) : (
+              <span className="quiz__back" />
+            )}
+            <div
+              className="quiz__segs"
+              role="progressbar"
+              aria-label="Quiz progress"
+              aria-valuemin={1}
+              aria-valuemax={STEPS.length}
+              aria-valuenow={at + 1}
+            >
+              {STEPS.map((x, i) => (
+                <i key={x.key} data-on={i <= at || undefined} />
+              ))}
+            </div>
+            <p className="quiz__keys" aria-hidden="true">
+              {AREA_STEPS.includes(step.key) ? "Ctrl + Enter" : "Enter"}
+            </p>
+            <button type="submit" className="btn btn--lime quiz__continue">
+              {last ? "Write my plan" : "Continue"}
+              <Arrow />
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
   );
 }
 
-// Shown while the plan is written. The seconds are real; the usual time is what the
-// 20-customer test run measured. The list says what is happening; it does not pretend to
-// know which step the server is on.
-const DOING: { icon: LucideIcon; text: string }[] = [
-  { icon: Filter, text: "Picking the steps that fit your answers" },
-  { icon: Clock, text: "Setting them on your clock" },
-  { icon: PenLine, text: "Writing your seven nights" },
-  { icon: ScanSearch, text: "Checking every line" },
+// Shown while the plan is written: one blue screen, the tin, and the seconds counted large
+// behind it. The seconds are real; the usual time is what the 20-customer test run measured.
+// The line under the heading says what the server does, one thing at a time, and goes round:
+// the page cannot know which step the server is on, so it never claims one.
+const DOING = [
+  "Picking the steps that fit your answers",
+  "Setting them on your clock",
+  "Writing your seven nights",
+  "Checking every line",
+  "Matching products to your answers",
 ];
 
-function Waiting() {
+function Waiting({ form }: { form: Form }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     const started = Date.now();
     const tick = setInterval(() => setSeconds(Math.round((Date.now() - started) / 1000)), 1000);
+    window.scrollTo({ top: 0 });
     return () => clearInterval(tick);
   }, []);
+  const name = form.first_name.trim();
+  const doing = DOING[Math.floor(seconds / 5) % DOING.length];
   return (
-    <div className="quiz__wait" role="status">
-      <Image
-        className="quiz__wait-tin"
-        src="/brand/tin.webp"
-        alt="A tin of Quietmoor Evening Blend"
-        width={160}
-        height={200}
-        priority
-      />
-      <h1>
-        <span className="lampdot lampdot--wait" aria-hidden="true" />
-        Writing your plan
-      </h1>
-      <ul className="quiz__doing">
-        {DOING.map(({ icon: Icon, text }) => (
-          <li key={text}>
-            <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
-            {text}
-          </li>
-        ))}
-      </ul>
-      <p className="quiz__clock">
-        <span aria-hidden="true">{seconds} s</span> · usually 30 to 45 seconds
-      </p>
+    <div className="wait on-blue">
+      <Link href="/" className="wordmark wait__mark" aria-label={`${BRAND.name}, home`}>
+        {BRAND.name}
+      </Link>
+      <div className="wrap wait__grid">
+        <div className="wait__text">
+          <p className="label">Writing your plan</p>
+          <h1 className="wait__h" role="status">
+            {name ? `One moment, ${name}` : "One moment"}
+          </h1>
+          <p className="wait__doing" key={doing} aria-hidden="true">
+            {doing}
+          </p>
+          <p className="wait__usual">Usually 30 to 45 seconds</p>
+        </div>
+        <div className="wait__stage" aria-hidden="true">
+          <span className="wait__ghost">{seconds}</span>
+          <ProductArt id="evening-blend" decorative sizes="(max-width: 860px) 60vw, 420px" />
+        </div>
+      </div>
     </div>
   );
 }
